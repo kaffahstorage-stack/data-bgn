@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b1b33">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SPPG"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root{--navy:#0b1b33;--navy2:#16305a;--gold:#c9a24b;--gold2:#f5ead0;--teal:#13a39a;--teal2:#d8f3f0;--bg:#f2f4f8;--ink:#0b1b33;--mut:#64748b;--line:#e3e8ef;--red:#d14343;--ease:cubic-bezier(.2,.9,.25,1);--disp:"Bricolage Grotesque","Plus Jakarta Sans",system-ui,sans-serif}
@@ -97,16 +97,49 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}a{
 <div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true"><h2 id="mt"></h2><div id="mb"></div><div class="mf"><button class="btn ol" data-act="mclose" type="button">Batal</button><button class="btn" id="mok" data-act="mok" type="button">Simpan</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fph" accept="image/*" multiple hidden><input type="file" id="fdc" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" hidden><input type="file" id="fxl" accept=".xlsx,.xls,.csv" hidden><input type="file" id="frs" accept=".json,application/json" hidden>
+<div id="ld" style="position:fixed;inset:0;z-index:999;background:#0b1b33;color:#fff;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;font:700 15px system-ui,sans-serif"><div style="width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#c9a24b;animation:spin 1s linear infinite"></div>Menghubungkan ke server&hellip;<style>@keyframes spin{to{transform:rotate(360deg)}}</style></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script>
 (function(){
-var KEY="data-sppg-v1",LK="data-sppg-log-v1",UK="data-sppg-ui-v1",$=function(i){return document.getElementById(i)};
+var UK="data-sppg-ui-v1",$=function(i){return document.getElementById(i)};
 function ld(k,f){try{var v=JSON.parse(localStorage.getItem(k));return v||f}catch(e){return f}}
-var data=ld(KEY,[]),log=ld(LK,[]),ui=Object.assign({col:0,view:"grid",flt:"all",sort:"baru",q:"",dk:"all",y:0,m:-1,sel:""},ld(UK,{}));
-if(!Array.isArray(data))data=[];if(!Array.isArray(log))log=[];
+
+// ---- Firebase ----
+var firebaseConfig={apiKey:"AIzaSyAvmrl-t-bCKYYn2cKhieObZStXZ-Me7QY",authDomain:"bgn-data.firebaseapp.com",projectId:"bgn-data",storageBucket:"bgn-data.firebasestorage.app",messagingSenderId:"988646433314",appId:"1:988646433314:web:37e7ac40f457b2b732e07b",measurementId:"G-LD9EYJXBBC"};
+firebase.initializeApp(firebaseConfig);
+var auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
+try{db.enablePersistence({synchronizeTabs:true})}catch(e){}
+var docRef=db.collection("tim").doc("sppg-data");
+
+var data=[],log=[],ui=Object.assign({col:0,view:"grid",flt:"all",sort:"baru",q:"",dk:"all",y:0,m:-1,sel:""},ld(UK,{}));
+var ready=false,saveTimer;
 function norm(d){d.status=d.status||"belum";d.harga=+d.harga||0;d.bayar=d.bayar||[];d.files=d.files||[];if(d.progress==null)d.progress=d.status==="selesai"?100:d.status==="proses"?50:0;if(d.status==="selesai"&&!d.doneAt)d.doneAt=d.id;return d}
-data.forEach(norm);
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(LK,JSON.stringify(log));localStorage.setItem(UK,JSON.stringify(ui))}catch(e){toast("Penyimpanan penuh. Hapus beberapa foto atau dokumen.")}}
+function persist(){
+ try{localStorage.setItem(UK,JSON.stringify(ui))}catch(e){}
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(function(){
+  docRef.set({data:data,log:log,upd:Date.now()}).catch(function(e){toast("Gagal menyimpan ke server: "+e.message)})
+ },250)
+}
 function addLog(x){log.unshift({t:Date.now(),x:x});log=log.slice(0,200)}
+function hideLoader(){var l=$("ld");if(l)l.remove()}
+function refresh2(){if(!cur)return;var y=scrollY;$("view").innerHTML='<div class="pg" style="animation:none">'+P[cur]()+'</div>';post();notifs();scrollTo(0,y)}
+function boot(){
+ auth.signInAnonymously().catch(function(e){hideLoader();toast("Gagal masuk ke server: "+e.message)});
+ auth.onAuthStateChanged(function(u){
+  if(!u)return;
+  docRef.onSnapshot(function(snap){
+   if(snap.metadata.hasPendingWrites)return;
+   var d=snap.data()||{};
+   data=Array.isArray(d.data)?d.data:[];log=Array.isArray(d.log)?d.log:[];
+   data.forEach(norm);
+   if(!ready){ready=true;hideLoader();render()}else{refresh2()}
+  },function(e){hideLoader();toast("Koneksi ke server terputus: "+e.message)})
+ })
+}
 var ST={belum:{l:"Belum dikerjakan",c:"#94a3b8"},proses:{l:"Sedang dikerjakan",c:"#e8a317"},selesai:{l:"Sudah dikerjakan",c:"#1f9d63"}};
 var IC={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',sppg:'<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>',mon:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',keu:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/>',jad:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',dok:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',lap:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',akt:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',set:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 function I(n,s){return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'}
@@ -220,13 +253,18 @@ function setStatus(id,s){var d=get(id);if(!d||d.status===s)return;d.status=s;d.u
  addLog("Status "+d.nama+": "+ST[s].l);refresh()}
 function setProg(id,p){var d=get(id);if(!d||d.progress===p)return;d.progress=p;d.upd=Date.now();var s=p>=100?"selesai":p>0?"proses":"belum";
  if(s!==d.status){d.status=s;d.doneAt=s==="selesai"?Date.now():null;addLog("Status "+d.nama+": "+ST[s].l)}addLog("Progres "+d.nama+": "+p+"%");refresh()}
-function del(id){var i=data.indexOf(get(id)),d=data[i];data.splice(i,1);addLog("Menghapus SPPG "+d.nama);refresh();toast("SPPG dihapus","Urungkan",function(){data.splice(Math.min(i,data.length),0,d);addLog("Memulihkan SPPG "+d.nama);refresh()})}
+function del(id){var i=data.indexOf(get(id)),d=data[i];data.splice(i,1);addLog("Menghapus SPPG "+d.nama);refresh();(d.files||[]).forEach(function(fi){if(fi.path)storage.ref(fi.path).delete().catch(function(){})});toast("SPPG dihapus","Urungkan",function(){data.splice(Math.min(i,data.length),0,d);addLog("Memulihkan SPPG "+d.nama);refresh()})}
 function pay(id){if(!data.length)return toast("Tambah SPPG terlebih dahulu");
  modal("Catat Pembayaran",'<div class="fd"><label for="p-s">SPPG</label><select class="in" id="p-s">'+opts(id)+'</select></div>'+fld("p-a","Jumlah (Rp)","","1.000.000",'inputmode="numeric" data-fmt="1"')+fld("p-t","Tanggal",ymd(new Date()),"",'type="date"')+fld("p-n","Catatan (opsional)","","Contoh: DP 50%"),function(){
   var a=num("p-a");if(!a){er("p-a","Isi jumlah pembayaran");return false}var d=get($("p-s").value),t=$("p-t").value?new Date($("p-t").value+"T12:00").getTime():Date.now();
   d.bayar.push({id:Date.now(),amt:a,tgl:t,note:$("p-n").value.trim()});d.upd=Date.now();addLog("Pembayaran "+rp(a)+" dari "+d.nama);toast("Pembayaran dicatat");refresh()})}
-function img(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.65))};im.onerror=function(){toast("Gambar tidak bisa dibaca")};im.src=r.result};r.readAsDataURL(file)}
-function addFile(f,url,size){var d=get($("dsel").value);if(!d)return toast("Pilih SPPG tujuan dulu");d.files.push({id:Date.now()+Math.random(),name:f.name,type:f.type||"application/octet-stream",size:size,url:url,t:Date.now()});d.upd=Date.now();addLog("Mengunggah "+f.name+" ke "+d.nama);refresh()}
+function img(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){cb(b)},"image/jpeg",.65)};im.onerror=function(){toast("Gambar tidak bisa dibaca")};im.src=r.result};r.readAsDataURL(file)}
+function addFile(f,blob){var d=get($("dsel").value);if(!d)return toast("Pilih SPPG tujuan dulu");
+ var id=Date.now()+Math.random(),path="sppg/"+d.id+"/"+id+"-"+f.name;
+ toast("Mengunggah "+f.name+"\u2026");
+ storage.ref(path).put(blob,{contentType:f.type||"application/octet-stream"}).then(function(snap){return snap.ref.getDownloadURL()}).then(function(url){
+  d.files.push({id:id,name:f.name,type:f.type||"application/octet-stream",size:blob.size,url:url,path:path,t:Date.now()});d.upd=Date.now();addLog("Mengunggah "+f.name+" ke "+d.nama);refresh();toast("Berhasil mengunggah "+f.name)
+ }).catch(function(e){toast("Gagal mengunggah "+f.name+": "+e.message)})}
 function download(name,type,txt){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:type}));a.download=name;a.click()}
 function restore(arr){var n=0;arr.forEach(function(d){if(d&&d.nama&&!get(d.id)){data.push(norm(d));n++}});addLog("Memulihkan "+n+" SPPG dari cadangan");refresh();toast(n+" SPPG dipulihkan")}
 
@@ -293,7 +331,7 @@ document.addEventListener("click",function(e){
  else if(a==="unsched"){d=get(id);d.jadwal="";addLog("Jadwal "+d.nama+" dilepas");refresh()}
  else if(a==="upph"||a==="updc"){if(!data.length)return toast("Tambah SPPG terlebih dahulu");$(a==="upph"?"fph":"fdc").click()}
  else if(a==="zoom"){var f=get(id).files.filter(function(x){return x.id==b.dataset.f})[0];modal(get(id).nama,'<img src="'+f.url+'" style="width:100%;border-radius:12px">',null)}
- else if(a==="fdel"){d=get(id);var fi=d.files.filter(function(x){return x.id==b.dataset.f})[0];d.files=d.files.filter(function(x){return x!==fi});addLog("Menghapus "+fi.name+" dari "+d.nama);refresh();toast("File dihapus","Urungkan",function(){d.files.push(fi);refresh()})}
+ else if(a==="fdel"){d=get(id);var fi=d.files.filter(function(x){return x.id==b.dataset.f})[0];d.files=d.files.filter(function(x){return x!==fi});addLog("Menghapus "+fi.name+" dari "+d.nama);refresh();if(fi.path)storage.ref(fi.path).delete().catch(function(){});toast("File dihapus")}
  else if(a==="xls"){var t=$("rtb").outerHTML;download("laporan-sppg-"+ymd(new Date())+".xls","application/vnd.ms-excel",'<html><head><meta charset="utf-8"></head><body>'+t+'</body></html>');toast("Laporan Excel diunduh")}
  else if(a==="print")print();
  else if(a==="clog"){log=[];refresh();toast("Riwayat dihapus")}
@@ -309,15 +347,15 @@ document.addEventListener("change",function(e){var t=e.target;
  else if(t.dataset.sel==="st")setStatus(+t.dataset.id,t.value);
  else if(t.classList.contains("rg"))setProg(+t.dataset.id,+t.value);
  else if(t.id==="dsel"){ui.dk=t.value;refresh()}
- else if(t.id==="fph"){[].forEach.call(t.files,function(f){img(f,function(u){addFile(f,u,Math.round(u.length*.75))})});t.value=""}
- else if(t.id==="fdc"){var f=t.files[0];if(f){if(f.size>614400)toast("Dokumen terlalu besar (maks 600 KB)");else{var r=new FileReader();r.onload=function(){addFile(f,r.result,f.size)};r.readAsDataURL(f)}}t.value=""}
+ else if(t.id==="fph"){[].forEach.call(t.files,function(f){img(f,function(blob){addFile(f,blob)})});t.value=""}
+ else if(t.id==="fdc"){var f=t.files[0];if(f){if(f.size>614400)toast("Dokumen terlalu besar (maks 600 KB)");else addFile(f,f)}t.value=""}
  else if(t.id==="fxl"){var fx=t.files[0];if(fx)impXlsx(fx);t.value=""}
  else if(t.id==="frs"){var f2=t.files[0];if(f2){var r2=new FileReader();r2.onload=function(){try{var a=JSON.parse(r2.result);if(!Array.isArray(a))throw 0;restore(a)}catch(x){toast("File cadangan tidak valid")}};r2.readAsText(f2)}t.value=""}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){mclose();$("nt").classList.remove("open")}if(e.key==="Enter"&&$("scrim").classList.contains("open")&&e.target.tagName==="INPUT"&&mfn&&mfn()!==false)mclose()});
 addEventListener("hashchange",render);
 $("lg").innerHTML=I("sppg",22);$("mn").innerHTML=I("menu");$("pl").innerHTML=I("plus",18);
 if(ui.col&&innerWidth>900)$("app").classList.add("col");
-render();
+boot();
 var ip;addEventListener("beforeinstallprompt",function(e){e.preventDefault();ip=e;$("inst").hidden=false});
 $("inst").onclick=function(){if(ip){ip.prompt();ip=null;$("inst").hidden=true}};
 addEventListener("appinstalled",function(){$("inst").hidden=true;toast("Aplikasi terpasang")});

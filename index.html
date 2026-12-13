@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b1b33">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SPPG"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root{--navy:#0b1b33;--navy2:#16305a;--gold:#c9a24b;--gold2:#f5ead0;--teal:#13a39a;--teal2:#d8f3f0;--bg:#f2f4f8;--ink:#0b1b33;--mut:#64748b;--line:#e3e8ef;--red:#d14343;--ease:cubic-bezier(.2,.9,.25,1);--disp:"Bricolage Grotesque","Plus Jakarta Sans",system-ui,sans-serif}
@@ -114,14 +114,14 @@ var auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
 try{db.enablePersistence({synchronizeTabs:true})}catch(e){}
 var docRef=db.collection("tim").doc("sppg-data");
 
-var data=[],log=[],ui=Object.assign({col:0,view:"grid",flt:"all",sort:"baru",q:"",dk:"all",y:0,m:-1,sel:""},ld(UK,{}));
+var data=[],log=[],pc=[],ui=Object.assign({col:0,view:"grid",flt:"all",sort:"baru",q:"",dk:"all",y:0,m:-1,sel:"",pq:"",psort:"baru"},ld(UK,{}));
 var ready=false,saveTimer;
 function norm(d){d.status=d.status||"belum";d.harga=+d.harga||0;d.bayar=d.bayar||[];d.files=d.files||[];if(d.progress==null)d.progress=d.status==="selesai"?100:d.status==="proses"?50:0;if(d.status==="selesai"&&!d.doneAt)d.doneAt=d.id;return d}
 function persist(){
  try{localStorage.setItem(UK,JSON.stringify(ui))}catch(e){}
  clearTimeout(saveTimer);
  saveTimer=setTimeout(function(){
-  docRef.set({data:data,log:log,upd:Date.now()}).catch(function(e){toast("Gagal menyimpan ke server: "+e.message)})
+  docRef.set({data:data,log:log,pc:pc,upd:Date.now()}).catch(function(e){toast("Gagal menyimpan ke server: "+e.message)})
  },250)
 }
 function addLog(x){log.unshift({t:Date.now(),x:x});log=log.slice(0,200)}
@@ -134,16 +134,16 @@ function boot(){
   docRef.onSnapshot(function(snap){
    if(snap.metadata.hasPendingWrites)return;
    var d=snap.data()||{};
-   data=Array.isArray(d.data)?d.data:[];log=Array.isArray(d.log)?d.log:[];
+   data=Array.isArray(d.data)?d.data:[];log=Array.isArray(d.log)?d.log:[];pc=Array.isArray(d.pc)?d.pc:[];
    data.forEach(norm);
    if(!ready){ready=true;hideLoader();render()}else{refresh2()}
   },function(e){hideLoader();toast("Koneksi ke server terputus: "+e.message)})
  })
 }
 var ST={belum:{l:"Belum dikerjakan",c:"#94a3b8"},proses:{l:"Sedang dikerjakan",c:"#e8a317"},selesai:{l:"Sudah dikerjakan",c:"#1f9d63"}};
-var IC={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',sppg:'<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>',mon:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',keu:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/>',jad:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',dok:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',lap:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',akt:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',set:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/>'};
+var IC={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',sppg:'<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>',mon:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',keu:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/>',jad:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',dok:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',lap:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',akt:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',set:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/>',pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'};
 function I(n,s){return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'}
-var PAGES=[["dashboard","Dashboard","dash"],["sppg","Data SPPG","sppg"],["monitoring","Monitoring","mon"],["keuangan","Keuangan","keu"],["jadwal","Jadwal","jad"],["dokumen","Dokumen","dok"],["laporan","Laporan","lap"],["aktivitas","Aktivitas","akt"],["pengaturan","Pengaturan","set"]];
+var PAGES=[["dashboard","Dashboard","dash"],["sppg","Data SPPG","sppg"],["pc","Data PC","pc"],["monitoring","Monitoring","mon"],["keuangan","Keuangan","keu"],["jadwal","Jadwal","jad"],["dokumen","Dokumen","dok"],["laporan","Laporan","lap"],["aktivitas","Aktivitas","akt"],["pengaturan","Pengaturan","set"]];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function rp(n){return "Rp "+Math.round(n).toLocaleString("id-ID")}
 function dt(t){return new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}
@@ -206,7 +206,28 @@ P.dokumen=function(){var t=ui.dk==="all"?data:data.filter(function(d){return d.i
 P.laporan=function(){var s=S();
  return '<div class="tb noprint"><button class="btn gold" data-act="xls">Export Excel</button><button class="btn" data-act="print">Cetak / Simpan PDF</button></div><div class="cd tw"><h2>Laporan SPPG &middot; '+dt(Date.now())+'</h2><table id="rtb"><thead><tr><th>SPPG</th><th>Kepala</th><th>Telepon</th><th>Status</th><th>Progres</th><th>Nilai</th><th>Diterima</th><th>Sisa</th></tr></thead><tbody>'+data.map(function(d){var p=paid(d);return '<tr><td>'+esc(d.nama)+'</td><td>'+esc(d.kepala)+'</td><td>'+esc(d.telp)+'</td><td>'+ST[d.status].l+'</td><td>'+d.progress+'%</td><td>'+rp(d.harga)+'</td><td>'+rp(p)+'</td><td>'+rp(Math.max(0,d.harga-p))+'</td></tr>'}).join("")+'<tr><td><b>TOTAL ('+s.n+')</b></td><td></td><td></td><td>Selesai '+s.selesai+' / Proses '+s.proses+' / Belum '+s.belum+'</td><td>'+Math.round(s.prog)+'%</td><td><b>'+rp(s.nilai)+'</b></td><td><b>'+rp(s.terima)+'</b></td><td><b>'+rp(s.sisa)+'</b></td></tr></tbody></table></div>'};
 P.aktivitas=function(){return '<div class="cd"><div class="r" style="margin-bottom:8px"><h2 style="flex:1;margin:0">Riwayat Aktivitas ('+log.length+')</h2><button class="btn ol sm rd" data-act="clog">Hapus riwayat</button></div>'+(log.length?log.map(function(l){return '<div class="li"><i></i><div>'+esc(l.x)+'<small>'+new Date(l.t).toLocaleString("id-ID")+'</small></div></div>'}).join(""):empty("Belum ada aktivitas."))+'</div>'};
-P.pengaturan=function(){var kb=Math.round((JSON.stringify(data).length+JSON.stringify(log).length)/1024);
+function pcRows(){var q=(ui.pq||"").trim().toLowerCase(),r=pc.filter(function(d){return !q||(d.pc+" "+d.kepala+" "+d.alamat).toLowerCase().indexOf(q)>-1});
+ var c={baru:function(a,b){return b.id-a.id},nama:function(a,b){return a.pc.localeCompare(b.pc,"id",{numeric:true})},kepala:function(a,b){return a.kepala.localeCompare(b.kepala,"id")}}[ui.psort||"baru"];
+ return r.sort(c)}
+function pcList(){var r=pcRows();if(!r.length)return empty(pc.length?"Tidak ada yang cocok.":"Belum ada PC tercatat. Tekan Tambah PC untuk mulai mencatat.");
+ return '<div class="sg">'+r.map(function(d){return '<div class="cd sc"><div class="r"><div class="av">'+esc(ini(d.pc))+'</div><div class="gr"><h3>'+esc(d.pc)+'</h3><small>Kepala: '+esc(d.kepala)+'</small></div></div><div class="kv"><span>Alamat</span><b>'+esc(d.alamat)+'</b></div><div class="acts"><button class="btn ol sm" data-act="pccopy" data-id="'+d.id+'">Salin</button><button class="btn ol sm" data-act="pcedit" data-id="'+d.id+'">Edit</button><button class="btn ol sm rd" data-act="pcdel" data-id="'+d.id+'">Hapus</button></div></div>'}).join("")+'</div>'}
+function pcGet(id){return pc.filter(function(x){return x.id==id})[0]}
+function openPcForm(id){var d=id?pcGet(id):{};
+ modal(id?"Edit PC":"Tambah PC",fld("p-pc","Nama PC",d.pc,"Contoh: Wira-8")+fld("p-kepala","Nama Kepala SPPG",d.kepala,"Nama lengkap kepala SPPG")+'<div class="fd"><label for="p-alamat">Alamat</label><textarea class="in" id="p-alamat" rows="2" placeholder="Jalan, desa/kelurahan, kecamatan, kota">'+esc(d.alamat)+'</textarea><div class="er" id="e-p-alamat"></div></div>',function(){
+  var ok=true,v={};["pc","kepala","alamat"].forEach(function(f){v[f]=$("p-"+f).value.trim();if(!v[f]){er("p-"+f,"Wajib diisi");ok=false}else er("p-"+f)});
+  if(ok&&pc.some(function(x){return x.id!==id&&x.pc.toLowerCase()===v.pc.toLowerCase()})){er("p-pc","Nama PC ini sudah tercatat");ok=false}
+  if(!ok)return false;
+  if(id){Object.assign(d,v);addLog("Mengubah data PC "+v.pc);toast("Perubahan disimpan")}
+  else{pc.unshift(Object.assign({id:Date.now()},v));addLog("Menambahkan PC "+v.pc);toast("PC tersimpan")}
+  refresh()})}
+function pcDel(id){var i=pc.indexOf(pcGet(id)),d=pc[i];pc.splice(i,1);addLog("Menghapus PC "+d.pc);refresh();toast(d.pc+" dihapus","Urungkan",function(){pc.splice(Math.min(i,pc.length),0,d);addLog("Memulihkan PC "+d.pc);refresh()})}
+function pcFb(t,d){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("Data "+d.pc+" disalin")}catch(e){toast("Gagal menyalin")}a.remove()}
+function pcCopy(d){if(!d)return;var t=d.pc+"\nKepala SPPG: "+d.kepala+"\nAlamat: "+d.alamat;
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(function(){toast("Data "+d.pc+" disalin")},function(){pcFb(t,d)});else pcFb(t,d)}
+P.pc=function(){var uq={};pc.forEach(function(d){uq[d.kepala.trim().toLowerCase()]=1});
+ return '<div class="g g2e">'+stat("PC Tercatat",pc.length,"n","","pc")+stat("Kepala SPPG",Object.keys(uq).length,"n","","sppg","nv")+'</div>'+
+ '<div class="tb noprint"><input class="in s" id="pq" type="search" placeholder="Cari nama PC, kepala SPPG, atau alamat" value="'+esc(ui.pq||"")+'"><select class="in" id="psrt"><option value="baru"'+(ui.psort==="baru"?" selected":"")+'>Terbaru</option><option value="nama"'+(ui.psort==="nama"?" selected":"")+'>Nama PC A-Z</option><option value="kepala"'+(ui.psort==="kepala"?" selected":"")+'>Kepala SPPG A-Z</option></select><button class="btn gold" data-act="pcadd">'+I("plus",18)+'<span class="lbl2">Tambah PC</span></button></div><div id="pcl">'+pcList()+'</div>'};
+P.pengaturan=function(){var kb=Math.round((JSON.stringify(data).length+JSON.stringify(log).length+JSON.stringify(pc).length)/1024);
  return '<div class="g g2e"><div class="cd"><h2>Cadangan Data</h2><p class="mut">Data tersimpan di browser perangkat ini. Unduh cadangan secara berkala, terutama sebelum ganti HP atau membersihkan browser.</p><div class="acts"><button class="btn gold" data-act="backup">Cadangkan</button><button class="btn" data-act="restore">Pulihkan</button></div></div><div class="cd"><h2>Penyimpanan</h2><div class="kv"><span>SPPG tercatat</span><b>'+data.length+'</b></div><div class="kv" style="margin:6px 0"><span>Ukuran data</span><b>'+kb+' KB</b></div><p class="mut">Batas browser sekitar 5.000 KB. Foto dan dokumen paling banyak memakai ruang.</p><button class="btn ol rd" data-act="wipe">Hapus semua data</button></div></div>'};
 
 var cur="dashboard",mfn=null,tt,MAIN=["dashboard","sppg","monitoring","keuangan"],SH={dashboard:"Beranda",sppg:"SPPG",monitoring:"Monitor",keuangan:"Keuangan"};
@@ -337,13 +358,16 @@ document.addEventListener("click",function(e){
  else if(a==="clog"){log=[];refresh();toast("Riwayat dihapus")}
  else if(a==="backup"){download("cadangan-sppg-"+ymd(new Date())+".json","application/json",JSON.stringify(data,null,1));toast("Cadangan diunduh")}
  else if(a==="restore")$("frs").click();else if(a==="ximp")$("fxl").click();else if(a==="xtpl")tpl();
+ else if(a==="pcadd")openPcForm();else if(a==="pcedit")openPcForm(id);else if(a==="pcdel")pcDel(id);else if(a==="pccopy")pcCopy(pcGet(id));
  else if(a==="wipe")modal("Hapus semua data?",'<p>Semua SPPG, pembayaran, foto, dan dokumen akan dihapus dari browser ini. Unduh cadangan dulu bila perlu.</p>',function(){data=[];log=[];refresh();toast("Semua data dihapus")},"Ya, hapus semua")});
 document.addEventListener("input",function(e){var t=e.target;
  if(t.dataset.fmt){var g=t.value.replace(/\D/g,"");t.value=g?(+g).toLocaleString("id-ID"):""}
  else if(t.id==="q"){ui.q=t.value;$("sl").innerHTML=list();post()}
+ else if(t.id==="pq"){ui.pq=t.value;$("pcl").innerHTML=pcList()}
  else if(t.classList.contains("rg")){var c=t.closest(".sc");c.querySelector("b[id]").textContent=t.value+"%";c.querySelector(".pb i").style.width=t.value+"%"}});
 document.addEventListener("change",function(e){var t=e.target;
  if(t.id==="flt"||t.id==="srt"){ui[t.id==="flt"?"flt":"sort"]=t.value;$("sl").innerHTML=list();post();persist()}
+ else if(t.id==="psrt"){ui.psort=t.value;$("pcl").innerHTML=pcList();persist()}
  else if(t.dataset.sel==="st")setStatus(+t.dataset.id,t.value);
  else if(t.classList.contains("rg"))setProg(+t.dataset.id,+t.value);
  else if(t.id==="dsel"){ui.dk=t.value;refresh()}

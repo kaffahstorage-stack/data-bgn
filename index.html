@@ -96,7 +96,7 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}a{
 <nav class="bnav" id="bnav" aria-label="Navigasi utama"></nav>
 <div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true"><h2 id="mt"></h2><div id="mb"></div><div class="mf"><button class="btn ol" data-act="mclose" type="button">Batal</button><button class="btn" id="mok" data-act="mok" type="button">Simpan</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
-<input type="file" id="fph" accept="image/*" multiple hidden><input type="file" id="fdc" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" hidden><input type="file" id="fxl" accept=".xlsx,.xls,.csv" hidden><input type="file" id="frs" accept=".json,application/json" hidden>
+<input type="file" id="fph" accept="image/*" multiple hidden><input type="file" id="fdc" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" hidden><input type="file" id="fxl" accept=".xlsx,.xls,.csv" hidden><input type="file" id="frs" accept=".json,application/json" hidden><input type="file" id="fprs" accept=".json,application/json" hidden>
 <div id="ld" style="position:fixed;inset:0;z-index:999;background:#0b1b33;color:#fff;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;font:700 15px system-ui,sans-serif"><div style="width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#c9a24b;animation:spin 1s linear infinite"></div>Menghubungkan ke server&hellip;<style>@keyframes spin{to{transform:rotate(360deg)}}</style></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -221,12 +221,13 @@ function openPcForm(id){var d=id?pcGet(id):{};
   else{pc.unshift(Object.assign({id:Date.now()},v));addLog("Menambahkan PC "+v.pc);toast("PC tersimpan")}
   refresh()})}
 function pcDel(id){var i=pc.indexOf(pcGet(id)),d=pc[i];pc.splice(i,1);addLog("Menghapus PC "+d.pc);refresh();toast(d.pc+" dihapus","Urungkan",function(){pc.splice(Math.min(i,pc.length),0,d);addLog("Memulihkan PC "+d.pc);refresh()})}
+function pcRestore(arr){var n=0;arr.forEach(function(d,i){if(d&&d.pc&&d.kepala&&!pcGet(d.id)&&!pc.some(function(x){return x.pc.toLowerCase()===String(d.pc).toLowerCase()})){pc.push({id:d.id||Date.now()+i,pc:d.pc,kepala:d.kepala,alamat:d.alamat||""});n++}});addLog("Memulihkan "+n+" PC dari cadangan");refresh();toast(n+" PC dipulihkan dari cadangan")}
 function pcFb(t,d){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("Data "+d.pc+" disalin")}catch(e){toast("Gagal menyalin")}a.remove()}
 function pcCopy(d){if(!d)return;var t=d.pc+"\nKepala SPPG: "+d.kepala+"\nAlamat: "+d.alamat;
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(function(){toast("Data "+d.pc+" disalin")},function(){pcFb(t,d)});else pcFb(t,d)}
 P.pc=function(){var uq={};pc.forEach(function(d){uq[d.kepala.trim().toLowerCase()]=1});
  return '<div class="g g2e">'+stat("PC Tercatat",pc.length,"n","","pc")+stat("Kepala SPPG",Object.keys(uq).length,"n","","sppg","nv")+'</div>'+
- '<div class="tb noprint"><input class="in s" id="pq" type="search" placeholder="Cari nama PC, kepala SPPG, atau alamat" value="'+esc(ui.pq||"")+'"><select class="in" id="psrt"><option value="baru"'+(ui.psort==="baru"?" selected":"")+'>Terbaru</option><option value="nama"'+(ui.psort==="nama"?" selected":"")+'>Nama PC A-Z</option><option value="kepala"'+(ui.psort==="kepala"?" selected":"")+'>Kepala SPPG A-Z</option></select><button class="btn gold" data-act="pcadd">'+I("plus",18)+'<span class="lbl2">Tambah PC</span></button></div><div id="pcl">'+pcList()+'</div>'};
+ '<div class="tb noprint"><input class="in s" id="pq" type="search" placeholder="Cari nama PC, kepala SPPG, atau alamat" value="'+esc(ui.pq||"")+'"><select class="in" id="psrt"><option value="baru"'+(ui.psort==="baru"?" selected":"")+'>Terbaru</option><option value="nama"'+(ui.psort==="nama"?" selected":"")+'>Nama PC A-Z</option><option value="kepala"'+(ui.psort==="kepala"?" selected":"")+'>Kepala SPPG A-Z</option></select><button class="btn ol" data-act="pcrestore">Pulihkan Cadangan</button><button class="btn ol" data-act="pcbackup">Cadangkan</button><button class="btn gold" data-act="pcadd">'+I("plus",18)+'<span class="lbl2">Tambah PC</span></button></div><p class="mut noprint" style="margin-top:-6px">Punya file cadangan .json dari website Data PC yang lama? Tekan "Pulihkan Cadangan" untuk memasukkannya ke sini.</p><div id="pcl">'+pcList()+'</div>'};
 P.pengaturan=function(){var kb=Math.round((JSON.stringify(data).length+JSON.stringify(log).length+JSON.stringify(pc).length)/1024);
  return '<div class="g g2e"><div class="cd"><h2>Cadangan Data</h2><p class="mut">Data tersimpan di browser perangkat ini. Unduh cadangan secara berkala, terutama sebelum ganti HP atau membersihkan browser.</p><div class="acts"><button class="btn gold" data-act="backup">Cadangkan</button><button class="btn" data-act="restore">Pulihkan</button></div></div><div class="cd"><h2>Penyimpanan</h2><div class="kv"><span>SPPG tercatat</span><b>'+data.length+'</b></div><div class="kv" style="margin:6px 0"><span>Ukuran data</span><b>'+kb+' KB</b></div><p class="mut">Batas browser sekitar 5.000 KB. Foto dan dokumen paling banyak memakai ruang.</p><button class="btn ol rd" data-act="wipe">Hapus semua data</button></div></div>'};
 
@@ -359,6 +360,8 @@ document.addEventListener("click",function(e){
  else if(a==="backup"){download("cadangan-sppg-"+ymd(new Date())+".json","application/json",JSON.stringify(data,null,1));toast("Cadangan diunduh")}
  else if(a==="restore")$("frs").click();else if(a==="ximp")$("fxl").click();else if(a==="xtpl")tpl();
  else if(a==="pcadd")openPcForm();else if(a==="pcedit")openPcForm(id);else if(a==="pcdel")pcDel(id);else if(a==="pccopy")pcCopy(pcGet(id));
+ else if(a==="pcbackup"){download("cadangan-pc-"+ymd(new Date())+".json","application/json",JSON.stringify(pc,null,1));toast("Cadangan PC diunduh")}
+ else if(a==="pcrestore")$("fprs").click();
  else if(a==="wipe")modal("Hapus semua data?",'<p>Semua SPPG, pembayaran, foto, dan dokumen akan dihapus dari browser ini. Unduh cadangan dulu bila perlu.</p>',function(){data=[];log=[];refresh();toast("Semua data dihapus")},"Ya, hapus semua")});
 document.addEventListener("input",function(e){var t=e.target;
  if(t.dataset.fmt){var g=t.value.replace(/\D/g,"");t.value=g?(+g).toLocaleString("id-ID"):""}
@@ -374,7 +377,8 @@ document.addEventListener("change",function(e){var t=e.target;
  else if(t.id==="fph"){[].forEach.call(t.files,function(f){img(f,function(blob){addFile(f,blob)})});t.value=""}
  else if(t.id==="fdc"){var f=t.files[0];if(f){if(f.size>614400)toast("Dokumen terlalu besar (maks 600 KB)");else addFile(f,f)}t.value=""}
  else if(t.id==="fxl"){var fx=t.files[0];if(fx)impXlsx(fx);t.value=""}
- else if(t.id==="frs"){var f2=t.files[0];if(f2){var r2=new FileReader();r2.onload=function(){try{var a=JSON.parse(r2.result);if(!Array.isArray(a))throw 0;restore(a)}catch(x){toast("File cadangan tidak valid")}};r2.readAsText(f2)}t.value=""}});
+ else if(t.id==="frs"){var f2=t.files[0];if(f2){var r2=new FileReader();r2.onload=function(){try{var a=JSON.parse(r2.result);if(!Array.isArray(a))throw 0;restore(a)}catch(x){toast("File cadangan tidak valid")}};r2.readAsText(f2)}t.value=""}
+ else if(t.id==="fprs"){var f3=t.files[0];if(f3){var r3=new FileReader();r3.onload=function(){try{var a=JSON.parse(r3.result);if(!Array.isArray(a))throw 0;pcRestore(a)}catch(x){toast("File cadangan tidak valid")}};r3.readAsText(f3)}t.value=""}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){mclose();$("nt").classList.remove("open")}if(e.key==="Enter"&&$("scrim").classList.contains("open")&&e.target.tagName==="INPUT"&&mfn&&mfn()!==false)mclose()});
 addEventListener("hashchange",render);
 $("lg").innerHTML=I("sppg",22);$("mn").innerHTML=I("menu");$("pl").innerHTML=I("plus",18);

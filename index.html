@@ -152,6 +152,7 @@ body{background-color:#f4fbf7;background-image:linear-gradient(rgba(15,157,110,.
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <script>
 (function(){
 var UK="data-sppg-ui-v1",$=function(i){return document.getElementById(i)};
@@ -278,8 +279,21 @@ function pcCopy(d){if(!d)return;var t=d.pc+"\nKepala SPPG: "+d.kepala+"\nAlamat:
 P.pc=function(){var uq={};pc.forEach(function(d){uq[d.kepala.trim().toLowerCase()]=1});
  return '<div class="g g2e">'+stat("PC Tercatat",pc.length,"n","","pc")+stat("Kepala SPPG",Object.keys(uq).length,"n","","sppg","nv")+'</div>'+
  '<div class="tb noprint"><input class="in s" id="pq" type="search" placeholder="Cari nama PC, kepala SPPG, atau alamat" value="'+esc(ui.pq||"")+'"><select class="in" id="psrt"><option value="baru"'+(ui.psort==="baru"?" selected":"")+'>Terbaru</option><option value="nama"'+(ui.psort==="nama"?" selected":"")+'>Nama PC A-Z</option><option value="kepala"'+(ui.psort==="kepala"?" selected":"")+'>Kepala SPPG A-Z</option></select><button class="btn ol" data-act="pcrestore">Pulihkan Cadangan</button><button class="btn ol" data-act="pcbackup">Cadangkan</button><button class="btn gold" data-act="pcadd">'+I("plus",18)+'<span class="lbl2">Tambah PC</span></button></div><p class="mut noprint" style="margin-top:-6px">Punya file cadangan .json dari website Data PC yang lama? Tekan "Pulihkan Cadangan" untuk memasukkannya ke sini.</p><div id="pcl">'+pcList()+'</div>'};
+// ---- Notifikasi HP ----
+var VK="sppg-vapid";
+function notifOn(){
+ modal("Aktifkan Notifikasi HP",fld("n-key","Kunci VAPID (dari Firebase)",localStorage.getItem(VK)||"","Tempel kunci di sini"),function(){
+  var key=$("n-key").value.trim();if(!key){er("n-key","Wajib diisi");return false}
+  if(!("Notification" in window)||!("serviceWorker" in navigator)||!firebase.messaging){toast("Perangkat atau browser ini tidak mendukung notifikasi");return}
+  Notification.requestPermission().then(function(p){
+   if(p!=="granted")return toast("Izin notifikasi ditolak. Ubah di pengaturan browser.");
+   return navigator.serviceWorker.ready.then(function(reg){return firebase.messaging().getToken({vapidKey:key,serviceWorkerRegistration:reg})}).then(function(t){
+    localStorage.setItem(VK,key);
+    modal("Kode Perangkat",'<p class="mut">Salin kode ini ke secret FCM_TOKENS di GitHub. Jangan dibagikan ke orang lain.</p><textarea class="in" id="n-tok" rows="6" readonly>'+esc(t)+'</textarea><button class="btn sm" data-act="ncopy" type="button" style="margin-top:8px">Salin kode</button>',null)})
+  }).catch(function(e){toast("Gagal mengaktifkan notifikasi: "+e.message)})
+ },"Aktifkan")}
 P.pengaturan=function(){var kb=Math.round((JSON.stringify(data).length+JSON.stringify(log).length+JSON.stringify(pc).length)/1024);
- return '<div class="g g2e"><div class="cd"><h2>Cadangan Data</h2><p class="mut">Data tersimpan di browser perangkat ini. Unduh cadangan secara berkala, terutama sebelum ganti HP atau membersihkan browser.</p><div class="acts"><button class="btn gold" data-act="backup">Cadangkan</button><button class="btn" data-act="restore">Pulihkan</button></div></div><div class="cd"><h2>Penyimpanan</h2><div class="kv"><span>SPPG tercatat</span><b>'+data.length+'</b></div><div class="kv" style="margin:6px 0"><span>Ukuran data</span><b>'+kb+' KB</b></div><p class="mut">Batas browser sekitar 5.000 KB. Foto dan dokumen paling banyak memakai ruang.</p><button class="btn ol rd" data-act="wipe">Hapus semua data</button></div></div>'};
+ return '<div class="g g2e"><div class="cd"><h2>Cadangan Data</h2><p class="mut">Data tersimpan di browser perangkat ini. Unduh cadangan secara berkala, terutama sebelum ganti HP atau membersihkan browser.</p><div class="acts"><button class="btn gold" data-act="backup">Cadangkan</button><button class="btn" data-act="restore">Pulihkan</button></div></div><div class="cd"><h2>Penyimpanan</h2><div class="kv"><span>SPPG tercatat</span><b>'+data.length+'</b></div><div class="kv" style="margin:6px 0"><span>Ukuran data</span><b>'+kb+' KB</b></div><p class="mut">Batas browser sekitar 5.000 KB. Foto dan dokumen paling banyak memakai ruang.</p><button class="btn ol rd" data-act="wipe">Hapus semua data</button></div><div class="cd"><h2>Notifikasi HP</h2><p class="mut">Jadwal, tagihan, dan pekerjaan mandek dikirim ke HP ini.</p><button class="btn gold" data-act="notifon">Aktifkan Notifikasi</button></div></div>'};
 
 var cur="dashboard",mfn=null,tt,MAIN=["dashboard","sppg","monitoring","keuangan"],SH={dashboard:"Beranda",sppg:"SPPG",monitoring:"Monitor",keuangan:"Keuangan"};
 function post(){
@@ -400,6 +414,8 @@ document.addEventListener("click",function(e){
  if(a==="menu"){if(innerWidth<=900)$("app").classList.toggle("open");else{$("app").classList.toggle("col");ui.col=$("app").classList.contains("col")?1:0;persist()}}
  else if(a==="more")modal("Menu Lainnya",'<div class="mg">'+PAGES.filter(function(p){return MAIN.indexOf(p[0])<0}).map(function(p){return '<a class="mlink'+(p[0]===cur?" on":"")+'" href="#'+p[0]+'">'+I(p[2],24)+'<span>'+p[1]+'</span></a>'}).join("")+'</div>',null);
  else if(a==="notif")$("nt").classList.toggle("open");
+ else if(a==="notifon")notifOn();
+ else if(a==="ncopy"){var tk=$("n-tok");tk.select();(navigator.clipboard?navigator.clipboard.writeText(tk.value):Promise.reject()).then(function(){toast("Kode disalin")},function(){document.execCommand("copy");toast("Kode disalin")})}
  else if(a==="add")openForm();else if(a==="edit")openForm(id);else if(a==="del")del(id);
  else if(a==="st")setStatus(id,b.dataset.s);else if(a==="mclose")mclose();else if(a==="mok"){if(mfn&&mfn()!==false)mclose()}
  else if(a==="view"){ui.view=b.dataset.v;refresh()}

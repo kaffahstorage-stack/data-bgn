@@ -79,6 +79,18 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}a{
 .sheet h2{margin:0 0 16px;font:800 21px var(--disp)}label{display:block;font-weight:600;font-size:13.5px;margin-bottom:5px}.fd{margin-bottom:13px}.er{color:var(--red);font-size:12.5px;margin-top:4px}.mf{display:flex;gap:8px;margin-top:6px}.mf .btn{flex:1;justify-content:center;padding:12px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);display:flex;align-items:center;gap:14px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;opacity:0;visibility:hidden;transition:transform .4s var(--ease),opacity .25s,visibility 0s .4s;z-index:90}.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:transform .4s var(--ease),opacity .25s}.toast button{border:0;background:none;color:var(--gold);font-weight:700;padding:0}
 .empty{text-align:center;color:var(--mut);padding:36px 10px}
+.lbl2{white-space:nowrap}
+@media(max-width:640px){.top{gap:7px;padding:11px 12px}.top h1{font-size:18px}.lbl2{display:none}#inst,.top .btn.gold{padding:10px;border-radius:12px}.ib{width:40px;height:40px}}
+.nav,.ib,.vt button,.dy,.mlink{-webkit-tap-highlight-color:transparent}
+.nav:active{transform:scale(.97)}.ib:active{transform:scale(.92)}
+@keyframes pop{0%{transform:scale(.55)}65%{transform:scale(1.18)}100%{transform:scale(1)}}
+.bnav .on svg{animation:pop .4s var(--ease)}
+.scrim{backdrop-filter:blur(3px)}
+.g>*{animation:rise .5s var(--ease) both}.g>*:nth-child(2){animation-delay:.05s}.g>*:nth-child(3){animation-delay:.1s}.g>*:nth-child(4){animation-delay:.15s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.sg>*:nth-child(2){animation-delay:.04s}.sg>*:nth-child(3){animation-delay:.08s}.sg>*:nth-child(4){animation-delay:.12s}.sg>*:nth-child(5){animation-delay:.16s}.sg>*:nth-child(n+6){animation-delay:.2s}
+.empty{animation:rise .4s var(--ease) both}
+.bdg{animation:pop .35s var(--ease)}
 @media print{.side,.top,.noprint,.toast,.scr{display:none!important}.app{display:block}.ct{padding:0}.cd{box-shadow:none;border:0}body{background:#fff}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
 </style>
@@ -88,8 +100,8 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}a{
 <aside class="side"><div class="brand"><div class="logo" id="lg"></div><div class="lbl"><b>SPPG Manager</b><small>Pemasangan CCTV BGN</small></div></div><nav id="nav" style="display:contents"></nav><div class="sp"></div></aside>
 <div>
 <header class="top"><button class="ib" data-act="menu" id="mn" aria-label="Menu"></button><h1 id="ttl"></h1>
- <button class="btn ol noprint" id="inst" hidden>Pasang Aplikasi</button>
- <button class="btn gold noprint" data-act="add"><span id="pl"></span><span class="lbl2">SPPG</span></button>
+ <button class="btn ol noprint" id="inst" hidden><span id="pi"></span><span class="lbl2">Pasang Aplikasi</span></button>
+ <button class="btn gold noprint" data-act="add"><span id="pl"></span><span class="lbl2">Tambah SPPG</span></button>
  <div style="position:relative"><button class="ib" data-act="notif" id="bl" aria-label="Notifikasi"></button><div class="nt" id="nt"></div></div></header>
 <main class="ct" id="view"></main>
 </div></div>
@@ -97,7 +109,7 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}a{
 <div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true"><h2 id="mt"></h2><div id="mb"></div><div class="mf"><button class="btn ol" data-act="mclose" type="button">Batal</button><button class="btn" id="mok" data-act="mok" type="button">Simpan</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fph" accept="image/*" multiple hidden><input type="file" id="fdc" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" hidden><input type="file" id="fxl" accept=".xlsx,.xls,.csv" hidden><input type="file" id="frs" accept=".json,application/json" hidden><input type="file" id="fprs" accept=".json,application/json" hidden>
-<div id="ld" style="position:fixed;inset:0;z-index:999;background:#0b1b33;color:#fff;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;font:700 15px system-ui,sans-serif"><div style="width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#c9a24b;animation:spin 1s linear infinite"></div>Menghubungkan ke server&hellip;<style>@keyframes spin{to{transform:rotate(360deg)}}</style></div>
+<div id="ld" style="position:fixed;inset:0;z-index:999;background:linear-gradient(160deg,#0b1b33,#16305a);color:#fff;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;font:600 14px 'Plus Jakarta Sans',system-ui,sans-serif"><div style="width:58px;height:58px;border-radius:17px;background:#c9a24b;color:#0b1b33;display:grid;place-items:center;font:800 19px 'Bricolage Grotesque',sans-serif;animation:ldpulse 1.6s ease-in-out infinite">SP</div><div style="opacity:.8;letter-spacing:.01em">Menghubungkan ke server&hellip;</div><style>@keyframes ldpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(201,162,75,.45)}50%{transform:scale(1.07);box-shadow:0 0 0 16px rgba(201,162,75,0)}}@media(prefers-reduced-motion:reduce){#ld div{animation:none!important}}</style></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -141,7 +153,7 @@ function boot(){
  })
 }
 var ST={belum:{l:"Belum dikerjakan",c:"#94a3b8"},proses:{l:"Sedang dikerjakan",c:"#e8a317"},selesai:{l:"Sudah dikerjakan",c:"#1f9d63"}};
-var IC={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',sppg:'<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>',mon:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',keu:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/>',jad:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',dok:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',lap:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',akt:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',set:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/>',pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'};
+var IC={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',sppg:'<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>',mon:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',keu:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/>',jad:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',dok:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',lap:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',akt:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',set:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/>',pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',install:'<path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4.5 17v2.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V17"/>'};
 function I(n,s){return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'}
 var PAGES=[["dashboard","Dashboard","dash"],["sppg","Data SPPG","sppg"],["pc","Data PC","pc"],["monitoring","Monitoring","mon"],["keuangan","Keuangan","keu"],["jadwal","Jadwal","jad"],["dokumen","Dokumen","dok"],["laporan","Laporan","lap"],["aktivitas","Aktivitas","akt"],["pengaturan","Pengaturan","set"]];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -381,7 +393,7 @@ document.addEventListener("change",function(e){var t=e.target;
  else if(t.id==="fprs"){var f3=t.files[0];if(f3){var r3=new FileReader();r3.onload=function(){try{var a=JSON.parse(r3.result);if(!Array.isArray(a))throw 0;pcRestore(a)}catch(x){toast("File cadangan tidak valid")}};r3.readAsText(f3)}t.value=""}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){mclose();$("nt").classList.remove("open")}if(e.key==="Enter"&&$("scrim").classList.contains("open")&&e.target.tagName==="INPUT"&&mfn&&mfn()!==false)mclose()});
 addEventListener("hashchange",render);
-$("lg").innerHTML=I("sppg",22);$("mn").innerHTML=I("menu");$("pl").innerHTML=I("plus",18);
+$("lg").innerHTML=I("sppg",22);$("mn").innerHTML=I("menu");$("pl").innerHTML=I("plus",18);$("pi").innerHTML=I("install",18);
 if(ui.col&&innerWidth>900)$("app").classList.add("col");
 boot();
 var ip;addEventListener("beforeinstallprompt",function(e){e.preventDefault();ip=e;$("inst").hidden=false});

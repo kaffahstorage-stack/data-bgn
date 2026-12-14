@@ -50,7 +50,14 @@ async function main() {
 
   const mode = process.env.MODE || "pagi";
   let pesan;
-  if (mode === "tes") {
+  if (mode === "ai") {
+    // laporan dari asisten Claude: kirim sekali, hanya kalau masih baru (< 6 jam)
+    const ref = admin.firestore().doc("tim/laporan-ai");
+    const d = (await ref.get()).data();
+    if (!d || d.terkirim || !d.waktu || Date.now() - d.waktu > 6 * 36e5) { console.log("Mode ai: tidak ada laporan baru"); return; }
+    pesan = [{ tag: "ai-" + (d.sesi || "laporan"), title: String(d.judul || "Laporan Asisten"), body: String(d.ringkas || "Ketuk untuk membaca laporan"), url: "./index.html#dashboard" }];
+    await ref.update({ terkirim: true });
+  } else if (mode === "tes") {
     pesan = [{ tag: "tes", title: "Tes notifikasi", body: "Kalau ini muncul, notifikasimu sudah jalan", url: "./index.html" }];
   } else {
     const snap = await admin.firestore().doc("tim/sppg-data").get();

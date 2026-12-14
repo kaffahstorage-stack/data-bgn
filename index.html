@@ -131,6 +131,7 @@ body{background-color:#f4fbf7;background-image:linear-gradient(rgba(15,157,110,.
 @media print{.hero{display:none!important}body{background:#fff}}
 .logo{overflow:hidden}.logo img{width:100%;height:100%;display:block}
 .note{background:var(--bg);border-radius:10px;padding:8px 11px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.note b{display:block;font-size:11.5px;color:var(--mut)}
+.aic{margin-bottom:16px;border-left:4px solid var(--gold)}.aih{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.aih h2{margin:0}.ait{font-weight:600;margin:8px 0 4px}.aib{white-space:pre-wrap;line-height:1.55;font-size:14px}
 </style>
 </head>
 <body>
@@ -165,6 +166,7 @@ firebase.initializeApp(firebaseConfig);
 var auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
 try{db.enablePersistence({synchronizeTabs:true})}catch(e){}
 var docRef=db.collection("tim").doc("sppg-data");
+var aiRef=db.collection("tim").doc("laporan-ai"),ai=null;
 
 var data=[],log=[],pc=[],ui=Object.assign({col:0,view:"grid",flt:"all",sort:"baru",q:"",dk:"all",y:0,m:-1,sel:"",pq:"",psort:"baru"},ld(UK,{}));
 var ready=false,saveTimer;
@@ -183,6 +185,7 @@ function boot(){
  auth.signInAnonymously().catch(function(e){hideLoader();toast("Gagal masuk ke server: "+e.message)});
  auth.onAuthStateChanged(function(u){
   if(!u)return;
+  aiRef.onSnapshot(function(snap){ai=snap.data()||null;if(ready&&cur==="dashboard")refresh2()},function(){});
   docRef.onSnapshot(function(snap){
    if(snap.metadata.hasPendingWrites)return;
    var d=snap.data()||{};
@@ -213,11 +216,14 @@ function empty(t){return '<div class="empty">'+t+'</div>'}
 function opts(sel,all){return (all?'<option value="all">'+all+'</option>':'')+data.map(function(d){return '<option value="'+d.id+'"'+(d.id==sel?' selected':'')+'>'+esc(d.nama)+'</option>'}).join("")}
 
 var P={};
+function aiCard(){if(!ai||!ai.isi)return "";
+ var t=esc(ai.isi).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
+ return '<div class="cd aic"><div class="aih"><h2>\u{1F916} Laporan Asisten</h2><small>'+(ai.waktu?ago(ai.waktu):"")+'</small></div>'+(ai.judul?'<p class="ait">'+esc(ai.judul)+'</p>':"")+'<div class="aib">'+t+'</div></div>'}
 P.dashboard=function(){var s=S(),now=new Date(),mo=[],mx=1,C=251.33,off=0;
  for(var i=5;i>=0;i--){var a=new Date(now.getFullYear(),now.getMonth()-i,1),b=new Date(a.getFullYear(),a.getMonth()+1,1);var o={l:a.toLocaleDateString("id-ID",{month:"short"}),a:data.filter(function(x){return x.id>=a&&x.id<b}).length,d:data.filter(function(x){return x.doneAt>=a&&x.doneAt<b}).length};mx=Math.max(mx,o.a,o.d);mo.push(o)}
  var segs=["selesai","proses","belum"].map(function(k){var len=s.n?s[k]/s.n*C:0,h='<circle class="seg" cx="60" cy="60" r="40" fill="none" stroke="'+ST[k].c+'" stroke-width="16" style="transform:rotate(-90deg);transform-origin:60px 60px;stroke-dasharray:0 '+C+';stroke-dashoffset:'+(-off)+'" data-da="'+len+' '+(C-len)+'"/>';off+=len;return h}).join("");
  var up=data.filter(function(d){return d.jadwal&&d.jadwal>=ymd(now)}).sort(function(a,b){return a.jadwal<b.jadwal?-1:1}).slice(0,3);
- return '<div class="g g4">'+stat("Total SPPG",s.n,"n","","sppg")+stat("Nilai Proyek",s.nilai,"rp","","keu","gd")+stat("Pendapatan Diterima",s.terima,"rp","Sisa "+rp(s.sisa),"keu","nv")+stat("Rata-rata Progres",s.prog,"pct",s.selesai+" dari "+s.n+" selesai","mon")+'</div>'+
+ return aiCard()+'<div class="g g4">'+stat("Total SPPG",s.n,"n","","sppg")+stat("Nilai Proyek",s.nilai,"rp","","keu","gd")+stat("Pendapatan Diterima",s.terima,"rp","Sisa "+rp(s.sisa),"keu","nv")+stat("Rata-rata Progres",s.prog,"pct",s.selesai+" dari "+s.n+" selesai","mon")+'</div>'+
  '<div class="g g2"><div class="cd"><h2>Perkembangan Pengerjaan</h2><div class="chart">'+mo.map(function(m){return '<div class="cg"><div class="bars"><div class="bar" data-h="'+m.a/mx*100+'" title="Ditambahkan: '+m.a+'"></div><div class="bar gd" data-h="'+m.d/mx*100+'" title="Selesai: '+m.d+'"></div></div><small>'+m.l+'</small></div>'}).join("")+'</div><div class="lg"><span><i style="background:var(--teal)"></i>SPPG ditambahkan</span><span><i style="background:var(--gold)"></i>Selesai dikerjakan</span></div></div>'+
  '<div class="cd"><h2>Persentase Progres</h2><div class="dn"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="none" stroke="#e4efe9" stroke-width="16"/>'+segs+'</svg><div><b>'+Math.round(s.prog)+'%</b><small>rata-rata</small></div></div><div style="margin-top:14px;display:grid;gap:8px">'+["selesai","proses","belum"].map(function(k){return '<div class="kv"><span>'+pill(k)+'</span><b>'+s[k]+' ('+(s.n?Math.round(s[k]/s.n*100):0)+'%)</b></div>'}).join("")+'</div></div></div>'+
  '<div class="g g2e"><div class="cd"><h2>Ringkasan Pendapatan</h2><div class="kv"><span>Nilai proyek</span><b>'+rp(s.nilai)+'</b></div><div class="kv" style="margin:8px 0"><span>Sudah diterima</span><b>'+rp(s.terima)+'</b></div><div class="kv" style="margin-bottom:12px"><span>Sisa pembayaran</span><b>'+rp(s.sisa)+'</b></div>'+bar(s.nilai?Math.min(100,s.terima/s.nilai*100):0,"var(--gold)")+'<p class="mut" style="margin:8px 0 0">'+(s.nilai?Math.round(Math.min(100,s.terima/s.nilai*100)):0)+'% dari nilai proyek sudah diterima</p></div>'+

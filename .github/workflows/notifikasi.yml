@@ -4,13 +4,16 @@ on:
   schedule:
     - cron: "50 22 * * *"   # 06.50 WITA
     - cron: "50 8 * * *"    # 16.50 WITA
+    - cron: "*/15 23,0,4,5,8,9,10 * * *"   # cek laporan asisten (pagi, siang, sore WITA)
   workflow_dispatch:
     inputs:
       mode:
         description: "Jenis notifikasi"
         type: choice
-        options: [tes, pagi, sore]
+        options: [tes, pagi, sore, ai]
         default: tes
+
+concurrency: notifikasi
 
 permissions:
   contents: read
@@ -27,6 +30,6 @@ jobs:
       - run: node .github/kirim.js
         env:
           NODE_PATH: ${{ github.workspace }}/node_modules
-          MODE: ${{ inputs.mode || (github.event.schedule == '50 8 * * *' && 'sore' || 'pagi') }}
+          MODE: ${{ inputs.mode || (github.event.schedule == '50 8 * * *' && 'sore') || (github.event.schedule == '50 22 * * *' && 'pagi') || 'ai' }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           FCM_TOKENS: ${{ secrets.FCM_TOKENS }}

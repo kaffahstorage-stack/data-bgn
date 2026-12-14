@@ -68,6 +68,16 @@ async function main() {
     }
     await devRef.set({ selesaiIds: done }, { merge: true });
 
+    // rapor mingguan baru dari asisten
+    const rpRef = admin.firestore().doc("tim/rapor-mingguan");
+    const rp = (await rpRef.get()).data();
+    if (rp && rp.terkirim === false) {
+      let judul = "Rapor minggu ini sudah siap";
+      try { judul = JSON.parse(rp.daftar)[0].judul || judul; } catch (e) {}
+      ekstra.push({ tag: "rapor", title: "📊 Rapor mingguan siap", body: String(judul).slice(0, 140), url: "./index.html#rapor" });
+      await rpRef.update({ terkirim: true });
+    }
+
     // laporan dari asisten Claude: kirim sekali, hanya kalau masih baru (< 6 jam)
     const ref = admin.firestore().doc("tim/laporan-ai");
     const d = (await ref.get()).data();

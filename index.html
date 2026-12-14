@@ -132,6 +132,9 @@ body{background-color:#f4fbf7;background-image:linear-gradient(rgba(15,157,110,.
 .logo{overflow:hidden}.logo img{width:100%;height:100%;display:block}
 .note{background:var(--bg);border-radius:10px;padding:8px 11px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.note b{display:block;font-size:11.5px;color:var(--mut)}
 .aic{margin-bottom:16px;border-left:4px solid var(--gold)}.aih{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.aih h2{margin:0}.ait{font-weight:600;margin:8px 0 4px}.aib{white-space:pre-wrap;line-height:1.55;font-size:14px}
+.rap{display:grid;gap:16px}.rph .rps{margin:14px 0 0;line-height:1.6}.rpg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.rpt{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:4px}.rpt b{font:700 20px var(--disp);color:var(--navy)}.rpt small{color:var(--mut)}.g3r{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.rpl ul{margin:8px 0 0;padding-left:18px;line-height:1.55}.rpl li{margin:4px 0}
+@media(max-width:820px){.rpg{grid-template-columns:1fr 1fr}.g3r{grid-template-columns:1fr}}
+@media print{.rap .cd,.rpt{break-inside:avoid}.rpg{grid-template-columns:repeat(4,1fr)}.g3r{grid-template-columns:repeat(3,1fr)}.rap{gap:10px}.bar{transition:none!important}}
 </style>
 </head>
 <body>
@@ -168,6 +171,7 @@ try{db.enablePersistence({synchronizeTabs:true})}catch(e){}
 var docRef=db.collection("tim").doc("sppg-data");
 var aiRef=db.collection("tim").doc("laporan-ai"),ai=null;
 var devRef=db.collection("tim").doc("perangkat");
+var rpRef=db.collection("tim").doc("rapor-mingguan"),rapor=[],rw=0;
 
 var data=[],log=[],pc=[],ui=Object.assign({col:0,view:"grid",flt:"all",sort:"baru",q:"",dk:"all",y:0,m:-1,sel:"",pq:"",psort:"baru"},ld(UK,{}));
 var ready=false,saveTimer;
@@ -187,6 +191,7 @@ function boot(){
  auth.onAuthStateChanged(function(u){
   if(!u)return;
   try{var vk=VAPID||localStorage.getItem("sppg-vapid");if(vk&&window.Notification&&Notification.permission==="granted")setTimeout(function(){regTok(vk,true)},3000)}catch(e){}
+  rpRef.onSnapshot(function(snap){try{rapor=JSON.parse((snap.data()||{}).daftar||"[]")}catch(e){rapor=[]}if(ready&&cur==="rapor")refresh2()},function(){});
   aiRef.onSnapshot(function(snap){ai=snap.data()||null;if(ready&&cur==="dashboard")refresh2()},function(){});
   docRef.onSnapshot(function(snap){
    if(snap.metadata.hasPendingWrites)return;
@@ -200,7 +205,7 @@ function boot(){
 var ST={belum:{l:"Belum dikerjakan",c:"#94a3b8"},proses:{l:"Sedang dikerjakan",c:"#e8a317"},selesai:{l:"Sudah dikerjakan",c:"#1f9d63"}};
 var IC={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',sppg:'<path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/>',mon:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',keu:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/>',jad:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',dok:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',lap:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',akt:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',set:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',cam:'<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.5"/>',pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',install:'<path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4.5 17v2.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V17"/>'};
 function I(n,s){return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'}
-var PAGES=[["dashboard","Dashboard","dash"],["sppg","Data SPPG","sppg"],["pc","Data PC","pc"],["monitoring","Monitoring","mon"],["keuangan","Keuangan","keu"],["jadwal","Jadwal","jad"],["dokumen","Dokumen","dok"],["laporan","Laporan","lap"],["aktivitas","Aktivitas","akt"],["pengaturan","Pengaturan","set"]];
+var PAGES=[["dashboard","Dashboard","dash"],["sppg","Data SPPG","sppg"],["pc","Data PC","pc"],["monitoring","Monitoring","mon"],["keuangan","Keuangan","keu"],["jadwal","Jadwal","jad"],["dokumen","Dokumen","dok"],["rapor","Rapor Mingguan","lap"],["laporan","Laporan","lap"],["aktivitas","Aktivitas","akt"],["pengaturan","Pengaturan","set"]];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function rp(n){return "Rp "+Math.round(n).toLocaleString("id-ID")}
 function dt(t){return new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})}
@@ -265,6 +270,19 @@ P.dokumen=function(){var t=ui.dk==="all"?data:data.filter(function(d){return d.i
  '<div class="cd g" style="display:block"><h2>Dokumentasi Foto ('+ph.length+')</h2>'+(ph.length?'<div class="ph">'+ph.map(function(x){return '<div><img src="'+x.f.url+'" alt="'+esc(x.d.nama)+'" data-act="zoom" data-id="'+x.d.id+'" data-f="'+x.f.id+'"><button class="btn sm rd" data-act="fdel" data-id="'+x.d.id+'" data-f="'+x.f.id+'" aria-label="Hapus foto">&times;</button></div>'}).join("")+'</div>':empty("Belum ada foto."))+'</div>'+
  '<div class="cd tw"><h2>Dokumen ('+dc.length+')</h2>'+(dc.length?'<table><tbody>'+dc.map(function(x){return '<tr><td><b>'+esc(x.f.name)+'</b><br><small class="mut">'+esc(x.d.nama)+' · '+Math.round(x.f.size/1024)+' KB · '+dt(x.f.t)+'</small></td><td style="text-align:right"><a class="btn ol sm" download="'+esc(x.f.name)+'" href="'+x.f.url+'">Unduh</a> <button class="btn ol sm rd" data-act="fdel" data-id="'+x.d.id+'" data-f="'+x.f.id+'">Hapus</button></td></tr>'}).join("")+'</tbody></table>':empty("Belum ada dokumen."))+'</div>'};
 
+function rpList(t,arr,ic){return arr&&arr.length?'<div class="cd rpl"><h2>'+ic+' '+t+'</h2><ul>'+arr.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>':""}
+P.rapor=function(){
+ if(!rapor.length)return '<div class="cd">'+empty("Belum ada rapor. Rapor mingguan disusun asisten setiap Senin pagi.")+'</div>';
+ rw=Math.max(0,Math.min(rw,rapor.length-1));var r=rapor[rw],k=r.angka||{},tr=r.tren||[],mx=1;tr.forEach(function(t){mx=Math.max(mx,t.selesai||0)});
+ var per=r.periode?dt(r.periode.mulai+"T00:00")+" – "+dt(r.periode.akhir+"T00:00"):"";
+ var nav='<div class="tb noprint"><button class="btn ol sm" data-act="rw" data-d="1"'+(rw>=rapor.length-1?" disabled":"")+'>‹ Sebelumnya</button><span class="mut" style="align-self:center">Rapor '+(rw+1)+' dari '+rapor.length+'</span><button class="btn ol sm" data-act="rw" data-d="-1"'+(rw?"":" disabled")+'>Berikutnya ›</button><button class="btn gold" data-act="print">Cetak / Simpan PDF</button></div>';
+ var tile=function(l,v,sub){return '<div class="rpt"><small>'+l+'</small><b>'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'};
+ return nav+'<div class="rap"><div class="cd rph"><div class="r"><img src="icon-192.png" alt="" style="width:46px;height:46px;border-radius:12px"><div class="gr"><small class="mut">RAPOR MINGGUAN PEMASANGAN CCTV SPPG</small><h2 style="margin:2px 0">'+esc(r.judul||"Rapor Mingguan")+'</h2><small class="mut">'+per+' · disusun asisten '+(r.dibuat?new Date(r.dibuat).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"}):"")+'</small></div></div>'+(r.ringkasan?'<p class="rps">'+esc(r.ringkasan)+'</p>':"")+'</div>'+
+ '<div class="rpg">'+tile("Selesai minggu ini",(k.selesaiMingguIni||0)+" SPPG")+tile("Total selesai",(k.selesai||0)+" / "+(k.total||0),Math.round(k.total?k.selesai/k.total*100:0)+"% dari semua")+tile("Rata-rata progres",Math.round(k.progresRata||0)+"%")+tile("Diterima minggu ini",rp(k.diterimaMingguIni||0),"Sisa tagihan "+rp(k.sisa||0))+'</div>'+
+ '<div class="g g2"><div class="cd"><h2>Penyelesaian per Minggu</h2><div class="chart">'+tr.map(function(t){return '<div class="cg"><div class="bars"><div class="bar gd" style="height:'+((t.selesai||0)/mx*100)+'%" title="'+(t.selesai||0)+' selesai"></div></div><small>'+esc(t.minggu)+'</small><small><b>'+(t.selesai||0)+'</b></small></div>'}).join("")+'</div></div>'+
+ '<div class="cd"><h2>Status Saat Ini</h2>'+["selesai","proses","belum"].map(function(x){var n=k[x]||0;return '<div style="margin:10px 0"><div class="kv" style="margin-bottom:6px"><span>'+pill(x)+'</span><b>'+n+' SPPG</b></div>'+bar(k.total?n/k.total*100:0,ST[x].c)+'</div>'}).join("")+'</div></div>'+
+ '<div class="g g3r">'+rpList("Pencapaian",r.pencapaian,"\u{1F3C6}")+rpList("Perlu Perhatian",r.masalah,"⚠️")+rpList("Rencana Minggu Ini",r.rencana,"\u{1F4CB}")+'</div>'+
+ (r.sppg&&r.sppg.length?'<div class="cd tw"><h2>Rincian per SPPG</h2><table><thead><tr><th>SPPG</th><th>Status</th><th>Progres</th><th>Keterangan</th></tr></thead><tbody>'+r.sppg.map(function(d){return '<tr><td data-label="SPPG">'+esc(d.nama)+'</td><td data-label="Status">'+(ST[d.status]?ST[d.status].l:esc(d.status||""))+'</td><td data-label="Progres">'+(d.progress||0)+'%</td><td data-label="Keterangan">'+esc(d.ket||"-")+'</td></tr>'}).join("")+'</tbody></table></div>':"")+'</div>'};
 P.laporan=function(){var s=S();
  return '<div class="tb noprint"><button class="btn gold" data-act="xls">Export Excel</button><button class="btn" data-act="print">Cetak / Simpan PDF</button></div><div class="cd tw"><h2>Laporan SPPG &middot; '+dt(Date.now())+'</h2><table id="rtb"><thead><tr><th>SPPG</th><th>Kepala</th><th>Telepon</th><th>Status</th><th>Progres</th><th>Nilai</th><th>Diterima</th><th>Sisa</th><th>Tanggal Selesai</th><th>Catatan</th></tr></thead><tbody>'+data.map(function(d){var p=paid(d);return '<tr><td data-label="SPPG">'+esc(d.nama)+'</td><td data-label="Kepala">'+esc(d.kepala)+'</td><td data-label="Telepon">'+esc(d.telp)+'</td><td data-label="Status">'+ST[d.status].l+'</td><td data-label="Progres">'+d.progress+'%</td><td data-label="Nilai">'+rp(d.harga)+'</td><td data-label="Diterima">'+rp(p)+'</td><td data-label="Sisa">'+rp(Math.max(0,d.harga-p))+'</td><td data-label="Selesai">'+(tsl(d)||"-")+'</td><td data-label="Catatan">'+esc(d.catatan||"-")+'</td></tr>'}).join("")+'<tr><td data-label="SPPG"><b>TOTAL ('+s.n+')</b></td><td data-label=""></td><td data-label=""></td><td data-label="Ringkasan">Selesai '+s.selesai+' / Proses '+s.proses+' / Belum '+s.belum+'</td><td data-label="Progres">'+Math.round(s.prog)+'%</td><td data-label="Nilai"><b>'+rp(s.nilai)+'</b></td><td data-label="Diterima"><b>'+rp(s.terima)+'</b></td><td data-label="Sisa"><b>'+rp(s.sisa)+'</b></td><td data-label=""></td><td data-label=""></td></tr></tbody></table></div>'};
 P.aktivitas=function(){return '<div class="cd"><div class="r" style="margin-bottom:8px"><h2 style="flex:1;margin:0">Riwayat Aktivitas ('+log.length+')</h2><button class="btn ol sm rd" data-act="clog">Hapus riwayat</button></div>'+(log.length?log.map(function(l){return '<div class="li"><i></i><div>'+esc(l.x)+'<small>'+new Date(l.t).toLocaleString("id-ID")+'</small></div></div>'}).join(""):empty("Belum ada aktivitas."))+'</div>'};
@@ -459,6 +477,7 @@ document.addEventListener("click",function(e){
  else if(a==="fdel"){d=get(id);var fi=d.files.filter(function(x){return x.id==b.dataset.f})[0];d.files=d.files.filter(function(x){return x!==fi});addLog("Menghapus "+fi.name+" dari "+d.nama);refresh();if(fi.path)storage.ref(fi.path).delete().catch(function(){});toast("File dihapus")}
  else if(a==="xls"){var t=$("rtb").outerHTML;download("laporan-sppg-"+ymd(new Date())+".xls","application/vnd.ms-excel",'<html><head><meta charset="utf-8"></head><body>'+t+'</body></html>');toast("Laporan Excel diunduh")}
  else if(a==="print")print();
+ else if(a==="rw"){rw+=+b.dataset.d;refresh2()}
  else if(a==="clog"){log=[];refresh();toast("Riwayat dihapus")}
  else if(a==="backup"){download("cadangan-sppg-"+ymd(new Date())+".json","application/json",JSON.stringify(data,null,1));toast("Cadangan diunduh")}
  else if(a==="restore")$("frs").click();else if(a==="ximp")$("fxl").click();else if(a==="xtpl")tpl();

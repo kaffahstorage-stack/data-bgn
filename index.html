@@ -219,7 +219,7 @@ function boot(){
   if(!u)return;
   try{var vk=VAPID||localStorage.getItem("sppg-vapid");if(vk&&window.Notification&&Notification.permission==="granted")setTimeout(function(){regTok(vk,true)},3000)}catch(e){}
   rpRef.onSnapshot(function(snap){try{rapor=JSON.parse((snap.data()||{}).daftar||"[]")}catch(e){rapor=[]}if(ready){if(cur==="rapor")refresh2();else notifs()}},function(){});
-  aiRef.onSnapshot(function(snap){ai=snap.data()||null;if(ready&&cur==="dashboard")refresh2()},function(){});
+  aiRef.onSnapshot(function(snap){ai=snap.data()||null;if(ready){if(cur==="dashboard")refresh2();else notifs()}},function(){});
   docRef.onSnapshot(function(snap){
    if(snap.metadata.hasPendingWrites)return;
    var d=snap.data()||{};

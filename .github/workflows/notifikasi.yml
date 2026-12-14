@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: "50 22 * * *"   # 06.50 WITA
     - cron: "50 8 * * *"    # 16.50 WITA
-    - cron: "*/15 23,0,4,5,8,9,10 * * *"   # cek laporan asisten (pagi, siang, sore WITA)
+    - cron: "*/15 23,0-14 * * *"   # cek laporan asisten tiap 15 menit, 07.00-22.59 WITA
   workflow_dispatch:
     inputs:
       mode:

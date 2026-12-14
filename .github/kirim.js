@@ -45,8 +45,12 @@ function susun(data, mode, now) {
 async function main() {
   const admin = require("firebase-admin");
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
-  const tokens = (process.env.FCM_TOKENS || "").split(/[\s,]+/).filter(Boolean);
-  if (!tokens.length) throw new Error("Secret FCM_TOKENS masih kosong");
+  // token dari secret + perangkat yang mendaftar sendiri lewat website
+  const devRef = admin.firestore().doc("tim/perangkat");
+  const dev = ((await devRef.get()).data() || {}).tokens || [];
+  const tokens = [...new Set([...(process.env.FCM_TOKENS || "").split(/[\s,]+/), ...dev].filter(Boolean))];
+  if (!tokens.length) throw new Error("Belum ada perangkat terdaftar");
+  const basi = new Set();
 
   const mode = process.env.MODE || "pagi";
   let pesan;
@@ -67,10 +71,17 @@ async function main() {
   let gagal = 0;
   for (const p of pesan) {
     const r = await admin.messaging().sendEachForMulticast({ tokens, data: p, webpush: { headers: { Urgency: "high", TTL: "43200" } } });
-    gagal += r.failureCount;
-    r.responses.filter(x => !x.success).forEach(x => console.log("Gagal kirim:", x.error.code));
+    r.responses.forEach((x, i) => {
+      if (x.success) return;
+      // token kedaluwarsa (aplikasi dihapus/data dibersihkan): buang, bukan dianggap gagal
+      if (/not-registered|invalid-registration-token|invalid-argument/.test(x.error.code)) basi.add(tokens[i]);
+      else { gagal++; console.log("Gagal kirim:", x.error.code); }
+    });
   }
-  console.log(`Mode ${mode}: ${pesan.length} notifikasi, ${gagal} gagal`);
+  const buang = [...basi].filter(t => dev.includes(t));
+  if (buang.length) await devRef.update({ tokens: admin.firestore.FieldValue.arrayRemove(...buang) });
+  if (basi.size) console.log(`${basi.size} perangkat kedaluwarsa dilewati`);
+  console.log(`Mode ${mode}: ${pesan.length} notifikasi ke ${tokens.length} perangkat, ${gagal} gagal`);
   if (gagal) process.exit(1);
 }
 

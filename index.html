@@ -167,6 +167,7 @@ var auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
 try{db.enablePersistence({synchronizeTabs:true})}catch(e){}
 var docRef=db.collection("tim").doc("sppg-data");
 var aiRef=db.collection("tim").doc("laporan-ai"),ai=null;
+var devRef=db.collection("tim").doc("perangkat");
 
 var data=[],log=[],pc=[],ui=Object.assign({col:0,view:"grid",flt:"all",sort:"baru",q:"",dk:"all",y:0,m:-1,sel:"",pq:"",psort:"baru"},ld(UK,{}));
 var ready=false,saveTimer;
@@ -185,6 +186,7 @@ function boot(){
  auth.signInAnonymously().catch(function(e){hideLoader();toast("Gagal masuk ke server: "+e.message)});
  auth.onAuthStateChanged(function(u){
   if(!u)return;
+  try{var vk=VAPID||localStorage.getItem("sppg-vapid");if(vk&&window.Notification&&Notification.permission==="granted")setTimeout(function(){regTok(vk,true)},3000)}catch(e){}
   aiRef.onSnapshot(function(snap){ai=snap.data()||null;if(ready&&cur==="dashboard")refresh2()},function(){});
   docRef.onSnapshot(function(snap){
    if(snap.metadata.hasPendingWrites)return;
@@ -289,20 +291,25 @@ P.pc=function(){var uq={};pc.forEach(function(d){uq[d.kepala.trim().toLowerCase(
  return '<div class="g g2e">'+stat("PC Tercatat",pc.length,"n","","pc")+stat("Kepala SPPG",Object.keys(uq).length,"n","","sppg","nv")+'</div>'+
  '<div class="tb noprint"><input class="in s" id="pq" type="search" placeholder="Cari nama PC, kepala SPPG, atau alamat" value="'+esc(ui.pq||"")+'"><select class="in" id="psrt"><option value="baru"'+(ui.psort==="baru"?" selected":"")+'>Terbaru</option><option value="nama"'+(ui.psort==="nama"?" selected":"")+'>Nama PC A-Z</option><option value="kepala"'+(ui.psort==="kepala"?" selected":"")+'>Kepala SPPG A-Z</option></select><button class="btn ol" data-act="pcrestore">Pulihkan Cadangan</button><button class="btn ol" data-act="pcbackup">Cadangkan</button><button class="btn gold" data-act="pcadd">'+I("plus",18)+'<span class="lbl2">Tambah PC</span></button></div><p class="mut noprint" style="margin-top:-6px">Punya file cadangan .json dari website Data PC yang lama? Tekan "Pulihkan Cadangan" untuk memasukkannya ke sini.</p><div id="pcl">'+pcList()+'</div>'};
 // ---- Notifikasi HP ----
-var VK="sppg-vapid";
+var VK="sppg-vapid",VAPID="";
+function regTok(key,quiet){
+ if(!("Notification" in window)||!("serviceWorker" in navigator)||!firebase.messaging){if(!quiet)toast("Perangkat atau browser ini tidak mendukung notifikasi");return Promise.resolve()}
+ return navigator.serviceWorker.ready.then(function(reg){return firebase.messaging().getToken({vapidKey:key,serviceWorkerRegistration:reg})}).then(function(t){
+  localStorage.setItem(VK,key);
+  return devRef.set({tokens:firebase.firestore.FieldValue.arrayUnion(t),upd:Date.now()},{merge:true}).then(function(){if(!quiet)toast("Perangkat ini sudah terdaftar untuk notifikasi \u2705")},function(e){
+   if(!quiet)modal("Kode Perangkat",'<p class="mut">Gagal mendaftar otomatis ('+esc(e.message)+'). Salin kode ini ke secret FCM_TOKENS di GitHub.</p><textarea class="in" id="n-tok" rows="6" readonly>'+esc(t)+'</textarea><button class="btn sm" data-act="ncopy" type="button" style="margin-top:8px">Salin kode</button>',null)})
+ }).catch(function(e){if(!quiet)toast("Gagal mengaktifkan notifikasi: "+e.message)})}
+function notifGo(key){Notification.requestPermission().then(function(p){if(p!=="granted")return toast("Izin notifikasi ditolak. Ubah di pengaturan browser.");return regTok(key)})}
 function notifOn(){
- modal("Aktifkan Notifikasi HP",fld("n-key","Kunci VAPID (dari Firebase)",localStorage.getItem(VK)||"","Tempel kunci di sini"),function(){
+ var k=VAPID||localStorage.getItem(VK)||"";
+ if(!("Notification" in window)){toast("Perangkat atau browser ini tidak mendukung notifikasi");return}
+ if(k)return notifGo(k);
+ modal("Aktifkan Notifikasi HP",fld("n-key","Kunci VAPID (dari Firebase)","","Tempel kunci di sini"),function(){
   var key=$("n-key").value.trim();if(!key){er("n-key","Wajib diisi");return false}
-  if(!("Notification" in window)||!("serviceWorker" in navigator)||!firebase.messaging){toast("Perangkat atau browser ini tidak mendukung notifikasi");return}
-  Notification.requestPermission().then(function(p){
-   if(p!=="granted")return toast("Izin notifikasi ditolak. Ubah di pengaturan browser.");
-   return navigator.serviceWorker.ready.then(function(reg){return firebase.messaging().getToken({vapidKey:key,serviceWorkerRegistration:reg})}).then(function(t){
-    localStorage.setItem(VK,key);
-    modal("Kode Perangkat",'<p class="mut">Salin kode ini ke secret FCM_TOKENS di GitHub. Jangan dibagikan ke orang lain.</p><textarea class="in" id="n-tok" rows="6" readonly>'+esc(t)+'</textarea><button class="btn sm" data-act="ncopy" type="button" style="margin-top:8px">Salin kode</button>',null)})
-  }).catch(function(e){toast("Gagal mengaktifkan notifikasi: "+e.message)})
+  notifGo(key)
  },"Aktifkan")}
 P.pengaturan=function(){var kb=Math.round((JSON.stringify(data).length+JSON.stringify(log).length+JSON.stringify(pc).length)/1024);
- return '<div class="g g2e"><div class="cd"><h2>Cadangan Data</h2><p class="mut">Data tersimpan di browser perangkat ini. Unduh cadangan secara berkala, terutama sebelum ganti HP atau membersihkan browser.</p><div class="acts"><button class="btn gold" data-act="backup">Cadangkan</button><button class="btn" data-act="restore">Pulihkan</button></div></div><div class="cd"><h2>Penyimpanan</h2><div class="kv"><span>SPPG tercatat</span><b>'+data.length+'</b></div><div class="kv" style="margin:6px 0"><span>Ukuran data</span><b>'+kb+' KB</b></div><p class="mut">Batas browser sekitar 5.000 KB. Foto dan dokumen paling banyak memakai ruang.</p><button class="btn ol rd" data-act="wipe">Hapus semua data</button></div><div class="cd"><h2>Notifikasi HP</h2><p class="mut">Jadwal, tagihan, dan pekerjaan mandek dikirim ke HP ini.</p><button class="btn gold" data-act="notifon">Aktifkan Notifikasi</button></div></div>'};
+ return '<div class="g g2e"><div class="cd"><h2>Cadangan Data</h2><p class="mut">Data tersimpan di browser perangkat ini. Unduh cadangan secara berkala, terutama sebelum ganti HP atau membersihkan browser.</p><div class="acts"><button class="btn gold" data-act="backup">Cadangkan</button><button class="btn" data-act="restore">Pulihkan</button></div></div><div class="cd"><h2>Penyimpanan</h2><div class="kv"><span>SPPG tercatat</span><b>'+data.length+'</b></div><div class="kv" style="margin:6px 0"><span>Ukuran data</span><b>'+kb+' KB</b></div><p class="mut">Batas browser sekitar 5.000 KB. Foto dan dokumen paling banyak memakai ruang.</p><button class="btn ol rd" data-act="wipe">Hapus semua data</button></div><div class="cd"><h2>Notifikasi HP</h2><p class="mut">Laporan asisten, jadwal, tagihan, dan pekerjaan mandek dikirim ke semua perangkat yang mengaktifkan notifikasi. Tekan tombol ini sekali di setiap HP/komputer.</p><button class="btn gold" data-act="notifon">Aktifkan Notifikasi</button></div></div>'};
 
 var cur="dashboard",mfn=null,tt,MAIN=["dashboard","sppg","monitoring","keuangan"],SH={dashboard:"Beranda",sppg:"SPPG",monitoring:"Monitor",keuangan:"Keuangan"};
 function post(){

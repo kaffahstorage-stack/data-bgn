@@ -1,0 +1,71 @@
+// Pengirim notifikasi SPPG. Jangan console.log nama atau data: log Actions di repo publik bisa dibaca siapa saja.
+const ZONA = "Asia/Makassar"; // WITA
+const HARI = 864e5;
+
+function tanggal(ms) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(ms);
+}
+
+function daftar(arr) {
+  const nama = arr.slice(0, 3).map(d => d.nama).join(", ");
+  return arr.length > 3 ? `${nama}, +${arr.length - 3} lainnya` : nama;
+}
+
+function susun(data, mode, now) {
+  const hariIni = tanggal(now), besok = tanggal(now + HARI);
+  const belum = data.filter(d => d.status !== "selesai");
+  const pesan = [];
+  const tambah = (tag, title, arr, body, url) => {
+    if (arr.length) pesan.push({ tag, title, body: body || daftar(arr), url: "./index.html#" + url });
+  };
+
+  if (mode === "sore") {
+    const b = belum.filter(d => d.jadwal === besok);
+    tambah("besok", `Besok ada ${b.length} pemasangan`, b, `${daftar(b)}. Siapkan alatnya ya`, "jadwal");
+    return pesan;
+  }
+
+  const h = belum.filter(d => d.jadwal === hariIni);
+  tambah("hari-ini", `Hari ini ada ${h.length} pemasangan`, h, null, "jadwal");
+
+  const l = belum.filter(d => d.jadwal && d.jadwal < hariIni);
+  tambah("terlewat", `${l.length} jadwal terlewat`, l, null, "monitoring");
+
+  const m = data.filter(d => d.status === "proses" && now - (d.upd || d.id) > 3 * HARI);
+  tambah("mandek", `${m.length} pekerjaan belum diperbarui 3 hari`, m, null, "monitoring");
+
+  // tagihan: hanya hari Senin, tanpa nominal
+  const senin = new Date(hariIni + "T00:00:00Z").getUTCDay() === 1;
+  const t = data.filter(d => (+d.harga || 0) > (d.bayar || []).reduce((a, b) => a + b.amt, 0));
+  if (senin) tambah("tagihan", `${t.length} SPPG belum lunas`, t, "Buka Keuangan untuk detailnya", "keuangan");
+
+  return pesan;
+}
+
+async function main() {
+  const admin = require("firebase-admin");
+  admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
+  const tokens = (process.env.FCM_TOKENS || "").split(/[\s,]+/).filter(Boolean);
+  if (!tokens.length) throw new Error("Secret FCM_TOKENS masih kosong");
+
+  const mode = process.env.MODE || "pagi";
+  let pesan;
+  if (mode === "tes") {
+    pesan = [{ tag: "tes", title: "Tes notifikasi", body: "Kalau ini muncul, notifikasimu sudah jalan", url: "./index.html" }];
+  } else {
+    const snap = await admin.firestore().doc("tim/sppg-data").get();
+    pesan = susun((snap.data() || {}).data || [], mode, Date.now());
+  }
+
+  let gagal = 0;
+  for (const p of pesan) {
+    const r = await admin.messaging().sendEachForMulticast({ tokens, data: p, webpush: { headers: { Urgency: "high", TTL: "43200" } } });
+    gagal += r.failureCount;
+    r.responses.filter(x => !x.success).forEach(x => console.log("Gagal kirim:", x.error.code));
+  }
+  console.log(`Mode ${mode}: ${pesan.length} notifikasi, ${gagal} gagal`);
+  if (gagal) process.exit(1);
+}
+
+module.exports = { susun };
+if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });

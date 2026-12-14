@@ -53,14 +53,26 @@ async function main() {
   const basi = new Set();
 
   const mode = process.env.MODE || "pagi";
-  let pesan;
+  let pesan = [];
+  const ekstra = [];
   if (mode === "ai") {
+    // perayaan: SPPG yang baru berubah jadi "selesai" sejak pengecekan terakhir
+    const all = ((await admin.firestore().doc("tim/sppg-data").get()).data() || {}).data || [];
+    const done = all.filter(d => d.status === "selesai").map(d => String(d.id));
+    const lama = ((await devRef.get()).data() || {}).selesaiIds;
+    if (Array.isArray(lama)) {
+      const baru = all.filter(d => d.status === "selesai" && !lama.includes(String(d.id)));
+      const sisa = all.length - done.length;
+      const ekor = sisa ? `Tinggal ${sisa} lagi, ayo!` : "Semua SPPG sudah selesai! 🏆";
+      for (const d of baru) ekstra.push({ tag: "raya", title: `🎉 ${d.nama} selesai!`, body: ekor, url: "./index.html#sppg" });
+    }
+    await devRef.set({ selesaiIds: done }, { merge: true });
+
     // laporan dari asisten Claude: kirim sekali, hanya kalau masih baru (< 6 jam)
     const ref = admin.firestore().doc("tim/laporan-ai");
     const d = (await ref.get()).data();
-    if (!d || d.terkirim || !d.waktu || Date.now() - d.waktu > 6 * 36e5) { console.log("Mode ai: tidak ada laporan baru"); return; }
-    pesan = [{ tag: "ai-" + (d.sesi || "laporan"), title: String(d.judul || "Laporan Asisten"), body: String(d.ringkas || "Ketuk untuk membaca laporan"), url: "./index.html#dashboard" }];
-    await ref.update({ terkirim: true });
+    if (d && !d.terkirim && d.waktu && Date.now() - d.waktu < 6 * 36e5) pesan = [{ tag: "ai-" + (d.sesi || "laporan"), title: String(d.judul || "Laporan Asisten"), body: String(d.ringkas || "Ketuk untuk membaca laporan"), url: "./index.html#dashboard" }];
+    if (pesan.length) await ref.update({ terkirim: true });
   } else if (mode === "tes") {
     pesan = [{ tag: "tes", title: "Tes notifikasi", body: "Kalau ini muncul, notifikasimu sudah jalan", url: "./index.html" }];
   } else {
@@ -68,6 +80,8 @@ async function main() {
     pesan = susun((snap.data() || {}).data || [], mode, Date.now());
   }
 
+  pesan = [...ekstra, ...pesan];
+  if (!pesan.length) { console.log(`Mode ${mode}: tidak ada yang perlu dikirim`); return; }
   let gagal = 0;
   for (const p of pesan) {
     const r = await admin.messaging().sendEachForMulticast({ tokens, data: p, webpush: { headers: { Urgency: "high", TTL: "43200" } } });

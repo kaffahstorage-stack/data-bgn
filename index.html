@@ -319,7 +319,19 @@ function post(){
   document.querySelectorAll("[data-w]").forEach(function(n){n.style.width=n.dataset.w+"%"});
   document.querySelectorAll("[data-h]").forEach(function(n){n.style.height=n.dataset.h+"%"});
   document.querySelectorAll("[data-da]").forEach(function(n){n.style.strokeDasharray=n.dataset.da})})})}
-function notifs(){var n=[],s=S(),t=ymd(new Date()),tm=ymd(new Date(Date.now()+864e5*3));
+var doneSet=null;
+function raya(){var now=data.filter(function(d){return d.status==="selesai"}).map(function(d){return String(d.id)});
+ if(doneSet){var baru=data.filter(function(d){return d.status==="selesai"&&doneSet.indexOf(String(d.id))<0});
+  if(baru.length){var sisa=data.filter(function(d){return d.status!=="selesai"}).length;konfeti();toast("\u{1F389} "+baru[0].nama+" selesai! "+(sisa?"Tinggal "+sisa+" lagi":"Semua SPPG sudah selesai!"))}}
+ doneSet=now}
+function konfeti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ var c=document.createElement("canvas"),x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight,col=["#1f9d63","#e8a317","#0a7a56","#f5c84c","#ffffff","#ef6f6c"],P=[],t0=performance.now();
+ c.style.cssText="position:fixed;inset:0;z-index:9999;pointer-events:none";document.body.appendChild(c);
+ for(var i=0;i<170;i++){var L=i%2,ang=(L?-1:1)*(Math.PI/4+Math.random()*Math.PI/5);P.push({x:L?W:0,y:H*.75,vx:Math.cos(ang)*(L?-1:1)*(7+Math.random()*9)*(L?1:1),vy:-(9+Math.random()*10),w:6+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:col[i%col.length]})}
+ P.forEach(function(p,i){if(i%2)p.vx=-Math.abs(p.vx);else p.vx=Math.abs(p.vx)});
+ (function f(t){var e=t-t0;x.clearRect(0,0,W,H);P.forEach(function(p){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-e/3200);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+  if(e<3300)requestAnimationFrame(f);else c.remove()})(t0)}
+function notifs(){raya();var n=[],s=S(),t=ymd(new Date()),tm=ymd(new Date(Date.now()+864e5*3));
  data.forEach(function(d){if(d.jadwal&&d.jadwal>=t&&d.jadwal<=tm&&d.status!=="selesai")n.push(["Jadwal "+(d.jadwal===t?"hari ini":dt(d.jadwal+"T00:00")),d.nama])});
  if(s.proses)n.push([s.proses+" SPPG sedang dikerjakan","Pantau di halaman Monitoring"]);
  if(s.belum)n.push([s.belum+" SPPG belum dikerjakan","Segera jadwalkan pemasangan"]);

@@ -1,0 +1,32 @@
+name: Notifikasi SPPG
+
+on:
+  schedule:
+    - cron: "50 22 * * *"   # 06.50 WITA
+    - cron: "50 8 * * *"    # 16.50 WITA
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Jenis notifikasi"
+        type: choice
+        options: [tes, pagi, sore]
+        default: tes
+
+permissions:
+  contents: read
+
+jobs:
+  kirim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save firebase-admin@13
+      - run: node .github/kirim.js
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+          MODE: ${{ inputs.mode || (github.event.schedule == '50 8 * * *' && 'sore' || 'pagi') }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FCM_TOKENS: ${{ secrets.FCM_TOKENS }}

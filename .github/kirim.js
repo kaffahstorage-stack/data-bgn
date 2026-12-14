@@ -72,7 +72,8 @@ async function main() {
   for (const p of pesan) {
     const r = await admin.messaging().sendEachForMulticast({ tokens, data: p, webpush: { headers: { Urgency: "high", TTL: "43200" } } });
     r.responses.forEach((x, i) => {
-      if (x.success) return;
+      if (x.success) { console.log("OK perangkat", i); return; }
+      console.log("Error perangkat", i, x.error.code);
       // token kedaluwarsa (aplikasi dihapus/data dibersihkan): buang, bukan dianggap gagal
       if (/not-registered|invalid-registration-token|invalid-argument/.test(x.error.code)) basi.add(tokens[i]);
       else { gagal++; console.log("Gagal kirim:", x.error.code); }

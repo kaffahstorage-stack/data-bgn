@@ -1,4 +1,4 @@
-const V="sppg-v6",CORE=["./xlsx.mini.min.js","./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./maskable-512.png","./apple-touch-icon.png","./img/hero-dashboard.webp","./img/hero-sppg.webp","./img/hero-pc.webp","./img/hero-monitoring.webp","./img/hero-keuangan.webp"];
+const V="sppg-v7",CORE=["./xlsx.mini.min.js","./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./maskable-512.png","./apple-touch-icon.png","./img/hero-dashboard.webp","./img/hero-sppg.webp","./img/hero-pc.webp","./img/hero-monitoring.webp","./img/hero-keuangan.webp"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
@@ -14,7 +14,7 @@ self.addEventListener("fetch",e=>{
 // notifikasi dari server
 self.addEventListener("push",e=>{
   let d={};try{d=e.data.json().data||{}}catch(x){}
-  e.waitUntil(self.registration.showNotification(d.title||"SPPG",{body:d.body||"Ada pembaruan",icon:"./icon-192.png",tag:d.tag||"sppg",data:{url:d.url||"./index.html"}}))});
+  e.waitUntil(self.registration.showNotification(d.title||"SPPG",{body:d.body||"Ada pembaruan",icon:"./icon-192.png",tag:(d.tag||"sppg")+"-"+Date.now(),renotify:true,vibrate:[200,100,200],data:{url:d.url||"./index.html"}}))});
 self.addEventListener("notificationclick",e=>{
   e.notification.close();
   const url=new URL(e.notification.data.url,self.registration.scope).href;

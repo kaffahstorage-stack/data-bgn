@@ -219,6 +219,15 @@ body{background-color:#f4fbf7;background-image:linear-gradient(rgba(15,157,110,.
 .bsig{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:22px;text-align:center;break-inside:avoid}.bsp{height:80px}.bsig b{display:block;text-decoration:underline}.bsig small{font-size:9.5pt;color:#555}
 @media(max-width:600px){.bdoc{padding:14px;min-height:0;font-size:11pt}.bwrap{padding:10px 6px 40px}.bt td{white-space:normal}}
 @media print{body.bastmode>*:not(#bov){display:none!important}body.bastmode #bov{position:static;display:block;background:#fff;overflow:visible}body.bastmode .bwrap{padding:0;display:block}body.bastmode .bdoc{box-shadow:none;width:auto;min-height:0;padding:0}@page{size:A4;margin:16mm}}
+@media(max-width:900px){
+ .bnav{overflow:visible}
+ .bnav a.mid{position:relative;flex:1.15;padding-top:0}
+ .bnav a.mid .bi{width:62px;height:62px;border-radius:50%;margin-top:-30px;background:linear-gradient(145deg,#16c08a,#0a7a56);color:#fff;border:4px solid #fff;box-shadow:0 10px 22px rgba(10,122,86,.42),0 2px 6px rgba(6,64,47,.18);transform:none}
+ .bnav a.mid span{color:var(--navy);font-weight:800;margin-top:2px}
+ .bnav a.mid.on .bi{background:linear-gradient(145deg,#f5c84c,#d9a531);color:#3a2a05;box-shadow:0 10px 22px rgba(217,165,49,.45),0 0 0 4px rgba(217,165,49,.18)}
+ .bnav a.mid:active .bi{transform:scale(.92)}
+ .bnav a.mid.on::after{content:"";position:absolute;bottom:-2px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--gold)}
+}
 </style>
 </head>
 <body>
@@ -510,7 +519,7 @@ var HERO={
 function hero(h){var e=$("hero"),x=HERO[h];e.hidden=!x;e.innerHTML=x?'<img src="img/hero-'+h+'.webp" alt="" style="object-position:'+x[2]+'" onerror="this.style.visibility=\'hidden\'"><div class="tx"><p>'+x[0]+'</p><h2>'+x[1]+'</h2>'+x[3]+'</div>':""}
 function render(){var h=(location.hash||"#dashboard").slice(1);if(!P[h])h="dashboard";cur=h;
  $("nav").innerHTML=PAGES.map(function(p){return '<a class="nav'+(p[0]===h?" on":"")+'" href="#'+p[0]+'" title="'+p[1]+'">'+I(p[2])+'<span class="lbl">'+p[1]+'</span></a>'}).join("");
- $("bnav").innerHTML=PAGES.filter(function(p){return MAIN.indexOf(p[0])>-1}).map(function(p){return '<a class="'+(p[0]===h?"on":"")+'" href="#'+p[0]+'"><i class="bi">'+I(p[2],22)+'</i><span>'+SH[p[0]]+'</span></a>'}).join("")+'<button type="button" data-act="more" class="'+(MAIN.indexOf(h)<0?"on":"")+'"><i class="bi">'+I("more",22)+'</i><span>'+(MAIN.indexOf(h)<0&&PAGES.filter(function(p){return p[0]===h})[0]?PAGES.filter(function(p){return p[0]===h})[0][1].split(" ")[0]:"Lainnya")+'</span></button>';
+ $("bnav").innerHTML=["dashboard","pc","sppg","keuangan"].map(function(k){var p=PAGES.filter(function(x){return x[0]===k})[0],mid=k==="sppg";return '<a class="'+(mid?"mid ":"")+(k===h?"on":"")+'" href="#'+k+'"'+(mid?' aria-label="Data SPPG"':'')+'><i class="bi">'+I(p[2],mid?28:22)+'</i><span>'+SH[k]+'</span></a>'}).join("")+'<button type="button" data-act="more" class="'+(MAIN.indexOf(h)<0?"on":"")+'"><i class="bi">'+I("more",22)+'</i><span>'+(MAIN.indexOf(h)<0&&PAGES.filter(function(p){return p[0]===h})[0]?PAGES.filter(function(p){return p[0]===h})[0][1].split(" ")[0]:"Lainnya")+'</span></button>';
  $("ttl").textContent=PAGES.filter(function(p){return p[0]===h})[0][1];
  $("view").innerHTML='<div class="pg">'+P[h]()+'</div>';hero(h);post();notifs();scrollTo(0,0)}
 function refresh(){persist();var y=scrollY;$("view").innerHTML='<div class="pg" style="animation:none">'+P[cur]()+'</div>';post();notifs();scrollTo(0,y)}

@@ -48,9 +48,20 @@ async function main() {
 
   // statistik publik untuk website Wiracom: HANYA angka, tanpa nama/alamat/harga
   try {
-    const semua = ((await admin.firestore().doc("tim/sppg-data").get()).data() || {}).data || [];
-    const tersambung = semua.filter(d => d.status === "selesai").length;
-    await admin.firestore().doc("publik/statistik").set({ tersambung, diperbarui: Date.now() });
+    const doc = (await admin.firestore().doc("tim/sppg-data").get()).data() || {};
+    const semua = doc.data || [];
+    const selesai = semua.filter(d => d.status === "selesai");
+    const tersambung = selesai.length;
+    // PC dianggap tersambung kalau SPPG pasangannya (cocok nama kepala, atau nama PC di BAST) sudah selesai.
+    // Yang dikirim ke publik HANYA nama PC + status, tanpa nama kepala/alamat/SPPG.
+    const low = v => String(v || "").trim().toLowerCase();
+    const kepalaSelesai = new Set(selesai.map(d => low(d.kepala)).filter(Boolean));
+    const pcDiBast = new Set(selesai.map(d => low((d.bast || {}).sn)).filter(Boolean));
+    const pcs = (doc.pc || [])
+      .map(p => ({ nama: String(p.pc || "").trim(), on: kepalaSelesai.has(low(p.kepala)) || pcDiBast.has(low(p.pc)) }))
+      .filter(p => p.nama)
+      .sort((a, b) => a.nama.localeCompare(b.nama, "id", { numeric: true }));
+    await admin.firestore().doc("publik/statistik").set({ tersambung, pcs, diperbarui: Date.now() });
     console.log("Statistik publik diperbarui");
   } catch (e) { console.log("Statistik publik gagal:", e.message); }
   // token dari secret + perangkat yang mendaftar sendiri lewat website

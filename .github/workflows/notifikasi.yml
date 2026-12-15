@@ -1,10 +1,8 @@
 name: Notifikasi SPPG
 
 on:
-  schedule:
-    - cron: "50 22 * * *"   # 06.50 WITA
-    - cron: "50 8 * * *"    # 16.50 WITA
-    - cron: "*/15 23,0-14 * * *"   # cek laporan asisten tiap 15 menit, 07.00-22.59 WITA
+  # Jadwal dipicu dari cron-job.org (tiap 15 menit, 06.50 pagi, 16.50 sore WITA)
+  # karena jadwal bawaan GitHub tidak berjalan di repo ini.
   workflow_dispatch:
     inputs:
       mode:
@@ -30,6 +28,6 @@ jobs:
       - run: node .github/kirim.js
         env:
           NODE_PATH: ${{ github.workspace }}/node_modules
-          MODE: ${{ inputs.mode || (github.event.schedule == '50 8 * * *' && 'sore') || (github.event.schedule == '50 22 * * *' && 'pagi') || 'ai' }}
+          MODE: ${{ inputs.mode || 'ai' }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           FCM_TOKENS: ${{ secrets.FCM_TOKENS }}

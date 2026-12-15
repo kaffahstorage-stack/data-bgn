@@ -166,6 +166,8 @@ body{background-color:#f4fbf7;background-image:linear-gradient(rgba(15,157,110,.
 .dbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 16px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:14px}.dbar .in{width:auto;min-height:38px;padding:7px 10px;font-size:13.5px}.dlb{font-weight:700;font-size:13px;color:var(--navy);margin-right:2px}.dct{font-size:12.5px;font-weight:700;color:var(--teal);background:#e8f6ef;border-radius:999px;padding:4px 10px}
 @media(max-width:600px){.dbar .in{flex:1 1 40%}}
 
+@media(max-width:900px){.pcst{grid-template-columns:1fr 1fr!important}.tb .lbl2{display:inline!important;margin-left:4px}}
+@media(max-width:600px){.tb+.mut{font-size:12.5px}}
 /* ===== Tampilan HP (v2) ===== */
 @media(max-width:900px){
  .bnav{left:12px;right:12px;transform:none;width:auto;max-width:520px;margin:0 auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;gap:2px;border-radius:26px;background:rgba(255,255,255,.88);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border:1px solid rgba(15,157,110,.12);box-shadow:0 10px 30px rgba(6,64,47,.16),0 2px 6px rgba(6,64,47,.06)}
@@ -400,7 +402,7 @@ function pcFb(t,d){var a=document.createElement("textarea");a.value=t;document.b
 function pcCopy(d){if(!d)return;var t=d.pc+"\nKepala SPPG: "+d.kepala+"\nAlamat: "+d.alamat;
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(function(){toast("Data "+d.pc+" disalin")},function(){pcFb(t,d)});else pcFb(t,d)}
 P.pc=function(){var uq={};pc.forEach(function(d){uq[d.kepala.trim().toLowerCase()]=1});
- return '<div class="g g2e">'+stat("PC Tercatat",pc.length,"n","","pc")+stat("Kepala SPPG",Object.keys(uq).length,"n","","sppg","nv")+'</div>'+
+ return '<div class="g g2e pcst">'+stat("PC Tercatat",pc.length,"n","","pc")+stat("Kepala SPPG",Object.keys(uq).length,"n","","sppg","nv")+'</div>'+
  '<div class="tb noprint"><input class="in s" id="pq" type="search" placeholder="Cari nama PC, kepala SPPG, atau alamat" value="'+esc(ui.pq||"")+'"><select class="in" id="psrt"><option value="baru"'+(ui.psort==="baru"?" selected":"")+'>Terbaru</option><option value="nama"'+(ui.psort==="nama"?" selected":"")+'>Nama PC A-Z</option><option value="kepala"'+(ui.psort==="kepala"?" selected":"")+'>Kepala SPPG A-Z</option></select><button class="btn ol" data-act="pcrestore">Pulihkan Cadangan</button><button class="btn ol" data-act="pcbackup">Cadangkan</button><button class="btn gold" data-act="pcadd">'+I("plus",18)+'<span class="lbl2">Tambah PC</span></button></div><p class="mut noprint" style="margin-top:-6px">Punya file cadangan .json dari website Data PC yang lama? Tekan "Pulihkan Cadangan" untuk memasukkannya ke sini.</p><div id="pcl">'+pcList()+'</div>'};
 // ---- Notifikasi HP ----
 var VK="sppg-vapid",VAPID="BEPOoedaTfgIAo8ODrNq8mUXXC9YqQDtCZ2mfu2SXcOvct1F-1-3MYCOpG3yT8hz1i1g7tyWGA6WuxQak-lb0u0";

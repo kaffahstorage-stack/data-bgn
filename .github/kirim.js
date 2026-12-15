@@ -52,13 +52,19 @@ async function main() {
     const semua = doc.data || [];
     const selesai = semua.filter(d => d.status === "selesai");
     const tersambung = selesai.length;
-    // PC dianggap tersambung kalau SPPG pasangannya (cocok nama kepala, atau nama PC di BAST) sudah selesai.
+    // Status PC sama seperti di aplikasi (pcSt): dari SPPG yang memilih PC itu (pcId).
+    // Cadangan untuk data lama: cocokkan nama kepala / nama PC di BAST dengan SPPG yang sudah selesai.
     // Yang dikirim ke publik HANYA nama PC + status, tanpa nama kepala/alamat/SPPG.
     const low = v => String(v || "").trim().toLowerCase();
     const kepalaSelesai = new Set(selesai.map(d => low(d.kepala)).filter(Boolean));
     const pcDiBast = new Set(selesai.map(d => low((d.bast || {}).sn)).filter(Boolean));
+    const statusPc = p => {
+      const u = semua.find(x => x.pcId && String(x.pcId) === String(p.id));
+      if (u) return u.status === "selesai" ? "done" : u.status === "proses" ? "work" : "wait";
+      return kepalaSelesai.has(low(p.kepala)) || pcDiBast.has(low(p.pc)) ? "done" : "free";
+    };
     const pcs = (doc.pc || [])
-      .map(p => ({ nama: String(p.pc || "").trim(), on: kepalaSelesai.has(low(p.kepala)) || pcDiBast.has(low(p.pc)) }))
+      .map(p => { const st = statusPc(p); return { nama: String(p.pc || "").trim(), st, on: st === "done" }; })
       .filter(p => p.nama)
       .sort((a, b) => a.nama.localeCompare(b.nama, "id", { numeric: true }));
     await admin.firestore().doc("publik/statistik").set({ tersambung, pcs, diperbarui: Date.now() });

@@ -45,6 +45,14 @@ function susun(data, mode, now) {
 async function main() {
   const admin = require("firebase-admin");
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
+
+  // statistik publik untuk website Wiracom: HANYA angka, tanpa nama/alamat/harga
+  try {
+    const semua = ((await admin.firestore().doc("tim/sppg-data").get()).data() || {}).data || [];
+    const tersambung = semua.filter(d => d.status === "selesai").length;
+    await admin.firestore().doc("publik/statistik").set({ tersambung, diperbarui: Date.now() });
+    console.log("Statistik publik diperbarui");
+  } catch (e) { console.log("Statistik publik gagal:", e.message); }
   // token dari secret + perangkat yang mendaftar sendiri lewat website
   const devRef = admin.firestore().doc("tim/perangkat");
   const dev = ((await devRef.get()).data() || {}).tokens || [];

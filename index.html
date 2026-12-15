@@ -162,6 +162,7 @@ body{background-color:#f4fbf7;background-image:linear-gradient(rgba(15,157,110,.
 .kt td small{display:block}.dpc small.ok{color:#1f9d63;font-weight:600}.dpc small.no{color:#c27c0e;font-weight:600}.kact{white-space:nowrap}.kact .btn+.btn{margin-left:6px}.jn{display:inline-block;font-weight:700;color:var(--navy);background:#eef6f2;border-radius:6px;padding:0 6px;margin-right:2px}
 .pbx{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#f4fbf7;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}.pbx small{display:block;color:var(--mut);font-size:11.5px}.pbx b{font-size:13.5px;color:var(--navy)}@media(max-width:520px){.pbx{grid-template-columns:1fr 1fr}}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#eef6f2;padding:4px;border-radius:13px}.seg button{border:0;background:none;border-radius:10px;padding:10px 6px;font:600 13.5px inherit;color:var(--mut);cursor:pointer}.seg button.on{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(6,64,47,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 12.5px inherit;color:var(--navy);cursor:pointer}.chip:hover{border-color:var(--teal);background:#f2f9f5}
 </style>
 </head>
 <body>
@@ -292,7 +293,7 @@ P.keuangan=function(){var s=S(),h=[];data.forEach(function(d){d.bayar.forEach(fu
  var nb=data.filter(function(d){return d.status==="selesai"&&pst(d).k==="belum"}),an=data.filter(function(d){return pst(d).k==="aneh"});
  var warn=(nb.length?'<div class="cd kw rd"><b>\u{1F534} '+nb.length+' SPPG sudah selesai tapi belum dibayar</b><small>'+nb.map(function(d){return esc(d.nama)+" ("+rp(d.harga)+")"}).join(" · ")+'</small></div>':"")+(an.length?'<div class="cd kw or"><b>⚠️ '+an.length+' data pembayaran janggal, mohon dicek</b><small>'+an.map(function(d){return esc(d.nama)+": "+pst(d).l}).join(" · ")+'</small></div>':"");
  return '<div class="g g4">'+stat("Nilai Proyek",s.nilai,"rp","","keu","gd")+stat("Sudah Diterima",s.terima,"rp","","keu")+stat("Sisa Pembayaran",s.sisa,"rp","","keu","nv")+stat("Terbayar",s.nilai?Math.min(100,s.terima/s.nilai*100):0,"pct","","lap")+'</div>'+warn+
- '<div class="cd tw g" style="display:block"><h2>Pembayaran per SPPG</h2>'+(data.length?'<table class="kt"><thead><tr><th>SPPG</th><th>Nilai</th><th>DP</th><th>Diterima</th><th>Sisa</th><th>Status</th><th></th></tr></thead><tbody>'+data.map(function(d){var p=paid(d);return '<tr><td data-label="SPPG"><b>'+esc(d.nama)+'</b><small class="mut">'+ST[d.status].l+'</small></td><td data-label="Nilai">'+(d.harga?rp(d.harga):'<span class="mut">belum diisi</span>')+'</td><td data-label="DP" class="dpc">'+dpInfo(d)+'</td><td data-label="Diterima">'+rp(p)+'</td><td data-label="Sisa">'+rp(Math.max(0,d.harga-p))+bar(d.harga?Math.min(100,p/d.harga*100):0,"var(--gold)")+'</td><td data-label="Status">'+ptag(d)+'</td><td data-label="" class="kact"><button class="btn sm" data-act="pay" data-id="'+d.id+'">+ Bayar</button><button class="btn ol sm" data-act="hdp" data-id="'+d.id+'">Harga &amp; DP</button></td></tr>'}).join("")+'</tbody></table>':empty("Belum ada SPPG."))+'</div>'+
+ '<div class="cd tw g" style="display:block"><h2>Pembayaran per SPPG</h2>'+(data.length?'<table class="kt"><thead><tr><th>SPPG</th><th>Nilai</th><th>DP</th><th>Diterima</th><th>Sisa</th><th>Status</th><th></th></tr></thead><tbody>'+data.map(function(d){var p=paid(d);return '<tr><td data-label="SPPG"><b>'+esc(d.nama)+'</b><small class="mut">'+ST[d.status].l+'</small></td><td data-label="Nilai">'+(d.harga?rp(d.harga):'<span class="mut">belum diisi</span>')+'</td><td data-label="DP" class="dpc">'+dpInfo(d)+'</td><td data-label="Diterima">'+rp(p)+'</td><td data-label="Sisa">'+rp(Math.max(0,d.harga-p))+bar(d.harga?Math.min(100,p/d.harga*100):0,"var(--gold)")+'</td><td data-label="Status">'+ptag(d)+(d.catKeu?'<small class="mut" style="display:block;margin-top:4px">\u{1F4DD} '+esc(d.catKeu)+'</small>':'')+'</td><td data-label="" class="kact"><button class="btn sm" data-act="pay" data-id="'+d.id+'">+ Bayar</button><button class="btn ol sm" data-act="hdp" data-id="'+d.id+'">✏️ Edit</button></td></tr>'}).join("")+'</tbody></table>':empty("Belum ada SPPG."))+'</div>'+
  '<div class="cd"><h2>Riwayat Transaksi</h2>'+(h.length?h.map(function(x){return '<div class="li"><i style="background:'+(x.b.jenis==="dp"?"var(--gold)":x.b.jenis==="lunas"?"#1f9d63":"var(--teal)")+'"></i><div style="flex:1"><b>'+esc(x.d.nama)+'</b><small>'+(x.b.jenis?'<span class="jn">'+JN[x.b.jenis]+'</span> ':'')+dt(x.b.tgl)+(x.b.note?" · "+esc(x.b.note):"")+'</small></div><b>'+rp(x.b.amt)+'</b><button class="btn ol sm" data-act="bedit" data-id="'+x.d.id+'" data-b="'+x.b.id+'">Edit</button><button class="btn ol sm rd" data-act="bdel" data-id="'+x.d.id+'" data-b="'+x.b.id+'">Hapus</button></div>'}).join(""):empty("Belum ada transaksi. Catat pembayaran lewat tombol + Bayar."))+'</div>'};
 
 P.jadwal=function(){var n=new Date();if(ui.m<0){ui.y=n.getFullYear();ui.m=n.getMonth()}
@@ -466,10 +467,21 @@ function pay(id,bid){if(!data.length)return toast("Tambah SPPG terlebih dahulu")
  $("p-j").dataset.v=jn;var upd=function(fill){var d=get($("p-s").value);$("p-box").innerHTML=payBox(d,ex);var j=$("p-j").dataset.v,l=$("p-a").closest(".fd").querySelector("label");l.firstChild.textContent="Nominal "+JN[j]+" ";
   if(fill&&!ex){var sisa=Math.max(0,(d.harga||0)-paid(d)),v=j==="dp"?(d.dp?Math.max(0,d.dp-dpPaid(d)):0):j==="lunas"?sisa:0;$("p-a").value=v?v.toLocaleString("id-ID"):"";if(j==="dp"&&!d.dp)$("p-a").placeholder="Isi nominal DP"}};
  upd(true);$("p-s").onchange=function(){upd(true)};window.__pju=upd}
-function hdp(id){var d=get(id);
- modal("Harga & DP",'<p class="mut" style="margin:0 0 12px">'+esc(d.nama)+'</p>'+row(fld("h-h","Nilai proyek (Rp)",d.harga?d.harga.toLocaleString("id-ID"):"","5.500.000",'inputmode="numeric" data-fmt="1"'),fld("h-d","DP disepakati (Rp) (opsional)",d.dp?d.dp.toLocaleString("id-ID"):"","Misal 2.000.000",'inputmode="numeric" data-fmt="1"'))+'<small class="hn">Kosongkan DP kalau tidak ada uang muka. Uang yang sudah diterima tetap dicatat lewat tombol + Bayar.</small>',function(){
-  var h=num("h-h"),dp=num("h-d");if(dp&&h&&dp>h){er("h-d","DP tidak boleh melebihi nilai proyek");return false}
-  d.harga=h;d.dp=dp||0;d.upd=Date.now();addLog("Mengatur harga/DP "+d.nama);toast("Harga & DP disimpan");refresh()})}
+function hdp(id){var d=get(id),p=paid(d),n=d.bayar.length;
+ var chip=function(l,v){return '<button type="button" class="chip" data-act="hset" data-v="'+v+'">'+l+'</button>'};
+ modal("Edit Keuangan",'<p class="mut" style="margin:0 0 12px;font-weight:600">'+esc(d.nama)+'</p>'+
+  row(fld("h-h","Nilai proyek (Rp)",d.harga?d.harga.toLocaleString("id-ID"):"","5.500.000",'inputmode="numeric" data-fmt="1"'),fld("h-d","DP disepakati (Rp) (opsional)",d.dp?d.dp.toLocaleString("id-ID"):"","Misal 2.000.000",'inputmode="numeric" data-fmt="1"'))+
+  fld("h-p","Total sudah dibayar (Rp)",p?p.toLocaleString("id-ID"):"0","0",'inputmode="numeric" data-fmt="1"')+
+  '<div class="chips">'+chip("Belum bayar","0")+chip("Sebesar DP","dp")+chip("✅ Lunas","lunas")+'</div>'+
+  (n>1?'<small class="hn" id="h-w" style="display:none">ℹ️ Total berubah: '+n+' transaksi lama akan diringkas jadi 1 catatan.</small>':'<small class="hn" id="h-w" style="display:none"></small>')+
+  txa("h-c","Catatan keuangan",d.catKeu||"","Contoh: DP via transfer, sisa dibayar setelah pemasangan",2),function(){
+  var h=num("h-h"),dp=num("h-d"),tot=num("h-p");if(dp&&h&&dp>h){er("h-d","DP tidak boleh melebihi nilai proyek");return false}
+  d.harga=h;d.dp=dp||0;d.catKeu=$("h-c").value.trim();
+  if(tot!==p){var old=d.bayar.slice(),last=old.length?Math.max.apply(null,old.map(function(b){return b.tgl||0})):Date.now();
+   d.bayar=tot?[{id:Date.now(),amt:tot,tgl:last||Date.now(),jenis:h&&tot>=h?"lunas":dp&&tot<=dp?"dp":"cicil",note:"Disesuaikan manual"+(old.length?" (dari "+old.length+" transaksi)":"")}]:[];
+   addLog("Menyesuaikan total pembayaran "+d.nama+": "+rp(p)+" → "+rp(tot))}
+  d.upd=Date.now();addLog("Mengedit keuangan "+d.nama);toast("Keuangan "+d.nama+" disimpan");refresh()},"Simpan");
+ var w=function(){var x=$("h-w");if(x)x.style.display=num("h-p")!==p&&n?"block":"none"};$("h-p").addEventListener("input",w)}
 
 function img(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){cb(b)},"image/jpeg",.65)};im.onerror=function(){toast("Gambar tidak bisa dibaca")};im.src=r.result};r.readAsDataURL(file)}
 function addFile(f,blob){var d=get($("dsel").value);if(!d)return toast("Pilih SPPG tujuan dulu");
@@ -541,6 +553,7 @@ document.addEventListener("click",function(e){
  else if(a==="pay")pay(id);
  else if(a==="bedit")pay(id,b.dataset.b);
  else if(a==="hdp")hdp(id);
+ else if(a==="hset"){var v=b.dataset.v,hv=num("h-h"),dv=num("h-d"),x=v==="lunas"?hv:v==="dp"?dv:0;if((v==="lunas"&&!hv)||(v==="dp"&&!dv)){toast(v==="lunas"?"Isi nilai proyek dulu":"Isi DP dulu");return}$("h-p").value=x?x.toLocaleString("id-ID"):"0";$("h-p").dispatchEvent(new Event("input",{bubbles:true}))}
  else if(a==="pj"){var sg=$("p-j");sg.dataset.v=b.dataset.j;sg.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});if(window.__pju)window.__pju(true)}
  else if(a==="ngo"){$("nt").classList.remove("open");location.hash=b.dataset.h}
  else if(a==="bdel"){d=get(id);var bi=d.bayar.filter(function(x){return x.id==b.dataset.b})[0];d.bayar=d.bayar.filter(function(x){return x!==bi});addLog("Menghapus pembayaran "+rp(bi.amt)+" dari "+d.nama);refresh();toast("Transaksi dihapus","Urungkan",function(){d.bayar.push(bi);refresh()})}

@@ -46,7 +46,7 @@ async function main() {
   const admin = require("firebase-admin");
   admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
 
-  // statistik publik untuk website Wiracom: HANYA angka, tanpa nama/alamat/harga
+  // statistik publik untuk website Wiracom: angka, nama PC, dan nama SPPG + status saja (tanpa kepala/alamat/telepon/harga)
   try {
     const doc = (await admin.firestore().doc("tim/sppg-data").get()).data() || {};
     const semua = doc.data || [];
@@ -67,7 +67,11 @@ async function main() {
       .map(p => { const st = statusPc(p); return { nama: String(p.pc || "").trim(), st, on: st === "done" }; })
       .filter(p => p.nama)
       .sort((a, b) => a.nama.localeCompare(b.nama, "id", { numeric: true }));
-    await admin.firestore().doc("publik/statistik").set({ tersambung, pcs, diperbarui: Date.now() });
+    // Daftar dapur untuk peta website: HANYA nama SPPG + status (tanpa kepala, alamat, telepon, harga)
+    const sppg = semua
+      .map(d => ({ nama: String(d.nama || "").trim(), st: d.status === "selesai" ? "done" : d.status === "proses" ? "work" : "wait" }))
+      .filter(d => d.nama);
+    await admin.firestore().doc("publik/statistik").set({ tersambung, pcs, sppg, diperbarui: Date.now() });
     console.log("Statistik publik diperbarui");
   } catch (e) { console.log("Statistik publik gagal:", e.message); }
   // token dari secret + perangkat yang mendaftar sendiri lewat website

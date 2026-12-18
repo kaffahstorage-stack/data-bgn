@@ -67,9 +67,36 @@ async function main() {
       .map(p => { const st = statusPc(p); return { nama: String(p.pc || "").trim(), st, on: st === "done" }; })
       .filter(p => p.nama)
       .sort((a, b) => a.nama.localeCompare(b.nama, "id", { numeric: true }));
-    // Daftar dapur untuk peta website: HANYA nama SPPG + status (tanpa kepala, alamat, telepon, harga)
+    // Daftar dapur untuk website: nama SPPG, status, WILAYAH (disimpulkan dari alamat, alamatnya sendiri tidak dikirim)
+    // dan tanggal selesai. Tanpa kepala, alamat, telepon, harga.
+    const WILAYAH = [
+      ["Banjarbaru", /banjarbaru|landasan ulin|liang anggang|cempaka|guntung|syamsudin noor|loktabat|mentaos|sungai besar|kemuning|sungai ulin/],
+      ["Banjarmasin", /banjarmasin|kelayan|pekapuran|alalak|teluk tiram|sungai jingah|\bkuin\b|kertak baru|surgi mufti/],
+      ["Tanah Laut", /tanah laut|pelaihari|pleihari|bati[- ]?bati|takisung|jorong|kurau|panyipatan|kintap|tambang ulang/],
+      ["Hulu Sungai Selatan", /hulu sungai selatan|\bhss\b|kandangan|angkinang|\bdaha\b|telaga langsat/],
+      ["Hulu Sungai Tengah", /hulu sungai tengah|\bhst\b|barabai|batu benawa|pagat|haruyan|pandawan/],
+      ["Hulu Sungai Utara", /hulu sungai utara|\bhsu\b|amuntai|alabio|babirik|sungai pandan/],
+      ["Tapin", /tapin|rantau|candi laras|margasari|baringin/],
+      ["Banjar", /kab(upaten|\.)? ?banjar\b|\bbanjar\b|martapura|gambut|sungai tabuk|astambul|kertak hanyar|karang intan|mataraman|simpang empat|pengaron|aluh/],
+    ];
+    const wilayahOf = d => {
+      const t = [d.nama, d.alamat, (d.bast || {}).kota].map(low).join(" ");
+      const hit = WILAYAH.find(([, re]) => re.test(t));
+      return hit ? hit[0] : "Lainnya";
+    };
+    const tglSelesai = d => {
+      const b = (d.bast || {}).tgl;
+      if (b && /^\d{4}-\d{2}-\d{2}$/.test(b)) return Date.parse(b + "T12:00:00+08:00");
+      return d.doneAt && d.doneAt !== d.id ? Number(d.doneAt) : 0;   // doneAt yang sama dengan id hanyalah isian lama, bukan tanggal selesai
+    };
     const sppg = semua
-      .map(d => ({ nama: String(d.nama || "").trim(), st: d.status === "selesai" ? "done" : d.status === "proses" ? "work" : "wait" }))
+      .map(d => {
+        const st = d.status === "selesai" ? "done" : d.status === "proses" ? "work" : "wait";
+        const o = { nama: String(d.nama || "").trim(), st, wil: wilayahOf(d) };
+        const t = st === "done" ? tglSelesai(d) : 0;
+        if (t > 0) o.done = t;
+        return o;
+      })
       .filter(d => d.nama);
     await admin.firestore().doc("publik/statistik").set({ tersambung, pcs, sppg, diperbarui: Date.now() });
     console.log("Statistik publik diperbarui");

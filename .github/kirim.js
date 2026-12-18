@@ -77,6 +77,11 @@ async function main() {
       ["Hulu Sungai Tengah", /hulu sungai tengah|\bhst\b|barabai|batu benawa|pagat|haruyan|pandawan/],
       ["Hulu Sungai Utara", /hulu sungai utara|\bhsu\b|amuntai|alabio|babirik|sungai pandan/],
       ["Tapin", /tapin|rantau|candi laras|margasari|baringin/],
+      ["Barito Kuala", /barito kuala|batola|marabahan|anjir|tamban|wanaraya|belawang|mandastana|kuripan|rantau badauh/],
+      ["Tanah Bumbu", /tanah bumbu|tanbu|batulicin|satui|kusan|simpang empat batulicin|angsana|sungai loban/],
+      ["Kotabaru", /kotabaru|kota baru|pulau laut|sebuku|sampanahan|kelumpang|pamukan/],
+      ["Balangan", /balangan|paringin|juai|halong|awayan/],
+      ["Tabalong", /tabalong|tanjung|murung pudak|kelua|muara uya|haruai|upau/],
       ["Banjar", /kab(upaten|\.)? ?banjar\b|\bbanjar\b|martapura|gambut|sungai tabuk|astambul|kertak hanyar|karang intan|mataraman|simpang empat|pengaron|aluh/],
     ];
     const wilayahOf = d => {

@@ -81,7 +81,7 @@ async function main() {
       ["Tanah Bumbu", /tanah bumbu|tanbu|batulicin|satui|kusan|simpang empat batulicin|angsana|sungai loban/],
       ["Kotabaru", /kotabaru|kota baru|pulau laut|sebuku|sampanahan|kelumpang|pamukan/],
       ["Balangan", /balangan|paringin|juai|halong|awayan/],
-      ["Tabalong", /tabalong|tanjung|murung pudak|kelua|muara uya|haruai|upau/],
+      ["Tabalong", /tabalong|murung pudak|kelua|muara uya|haruai|upau/],
       ["Banjar", /kab(upaten|\.)? ?banjar\b|\bbanjar\b|martapura|gambut|sungai tabuk|astambul|kertak hanyar|karang intan|mataraman|simpang empat|pengaron|aluh/],
     ];
     const wilayahOf = d => {

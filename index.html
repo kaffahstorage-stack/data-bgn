@@ -237,6 +237,13 @@ body{background-color:#f4fbf7;background-image:linear-gradient(rgba(15,157,110,.
 .bdoc{font-size:11pt;line-height:1.4;padding:14mm 16mm 12mm;min-height:0}.bdoc p{margin:7px 0}.bkop{padding-bottom:7px;margin-bottom:10px}.bg{font-size:10pt;margin:6px 0 8px}.bg th,.bg td{padding:3px 7px}.bt td{padding:0 6px}.bpk{padding:1px 6px 5px!important}.bh{margin:9px 0 3px!important}.bsig{margin-top:12px;gap:24px}.bdoc h1{font-size:14pt}
 @media print{@page{size:A4;margin:12mm 14mm}body.bastmode .bdoc{font-size:10.5pt;line-height:1.35;padding:0}body.bastmode .bdoc *{break-inside:avoid}}
 .bln{display:inline-block;border-bottom:1px dotted #333;height:1.1em;vertical-align:bottom}.bdoc.blank .bgb td{height:6.3mm}.bbox{display:inline-block;width:13px;height:13px;border:1.3px solid #333;border-radius:2px;vertical-align:middle}.bdoc.blank .bsig .bln{display:block;margin:0 auto 2px}.bdoc.blank .bt td:last-child{padding-top:3px}
+.gjc{margin-bottom:16px;background:linear-gradient(135deg,#0b3b2d,#0f6b4e 60%,#13855f);color:#fff;border:0;position:relative;overflow:hidden}.gjc::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(245,200,76,.35),transparent 70%)}
+.gjc.ok{background:linear-gradient(135deg,#7a5a07,#d9a531 60%,#f5c84c);color:#2b1f03}
+.gjt{display:flex;align-items:center;gap:12px;position:relative;z-index:1}.gji{flex:none;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:24px}.gjt small{display:block;opacity:.8;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase}.gjt b{display:block;font:800 17px var(--disp)}
+.gjb{background:rgba(255,255,255,.16)!important;color:inherit!important;border:1px solid rgba(255,255,255,.3)!important}
+.gjn{display:flex;align-items:baseline;gap:8px;margin:14px 0 10px;position:relative;z-index:1}.gjn b{font:800 40px/1 var(--disp)}.gjn span{opacity:.85;font-size:14px}
+.gjbar{height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;position:relative;z-index:1}.gjbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f5c84c,#ffe08a);box-shadow:0 0 12px rgba(245,200,76,.6);transition:width .8s var(--ease)}.gjc.ok .gjbar i{background:#fff}
+.gjf{margin-top:10px;font-size:13.5px;position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.gjf span{opacity:.75;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -271,7 +278,7 @@ firebase.initializeApp(firebaseConfig);
 var auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
 try{db.enablePersistence({synchronizeTabs:true})}catch(e){}
 var docRef=db.collection("tim").doc("sppg-data");
-var aiRef=db.collection("tim").doc("laporan-ai"),ai=null;
+var aiRef=db.collection("tim").doc("laporan-ai"),ai=null,gaji={};
 var devRef=db.collection("tim").doc("perangkat");
 var rpRef=db.collection("tim").doc("rapor-mingguan"),rapor=[],rw=0;
 
@@ -282,7 +289,7 @@ function persist(){
  try{localStorage.setItem(UK,JSON.stringify(ui))}catch(e){}
  clearTimeout(saveTimer);
  saveTimer=setTimeout(function(){
-  docRef.set({data:data,log:log,pc:pc,upd:Date.now()}).catch(function(e){toast("Gagal menyimpan ke server: "+e.message)})
+  docRef.set({data:data,log:log,pc:pc,gaji:gaji,upd:Date.now()}).catch(function(e){toast("Gagal menyimpan ke server: "+e.message)})
  },250)
 }
 function addLog(x){log.unshift({t:Date.now(),x:x});log=log.slice(0,200)}
@@ -298,7 +305,7 @@ function boot(){
   docRef.onSnapshot(function(snap){
    if(snap.metadata.hasPendingWrites)return;
    var d=snap.data()||{};
-   data=Array.isArray(d.data)?d.data:[];log=Array.isArray(d.log)?d.log:[];pc=Array.isArray(d.pc)?d.pc:[];
+   data=Array.isArray(d.data)?d.data:[];log=Array.isArray(d.log)?d.log:[];pc=Array.isArray(d.pc)?d.pc:[];gaji=d.gaji&&typeof d.gaji==="object"?d.gaji:{};
    data.forEach(norm);
    if(!ready){ready=true;hideLoader();render()}else{refresh2()}
   },function(e){hideLoader();toast("Koneksi ke server terputus: "+e.message)})
@@ -336,6 +343,14 @@ function empty(t){return '<div class="empty">'+t+'</div>'}
 function opts(sel,all){return (all?'<option value="all">'+all+'</option>':'')+data.map(function(d){return '<option value="'+d.id+'"'+(d.id==sel?' selected':'')+'>'+esc(d.nama)+'</option>'}).join("")}
 
 var P={};
+function gajiCard(){var g=gaji||{},hp=g.hp||"iPhone 15 / 15 Pro",t=+g.target||0,from=g.mulai||"",n=data.filter(function(d){return d.status==="selesai"&&(!from||(d.doneAt&&ymd(new Date(d.doneAt))>=from))}).length,pct=t?Math.min(100,n/t*100):0,sisa=Math.max(0,t-n),done=t&&n>=t;
+ return '<div class="cd gjc'+(done?" ok":"")+'"><div class="gjt"><div class="gji">'+(done?"\u{1F389}":"\u{1F4F1}")+'</div><div class="gr"><small>Gajian Kafah</small><b>'+esc(hp)+'</b></div><button class="btn sm gjb" data-act="gaji" type="button">'+(t?"Atur":"Atur target")+'</button></div>'+
+ (t?'<div class="gjn"><b>'+n+'</b><span>/ '+t+' SPPG selesai</span></div><div class="gjbar"><i style="width:'+pct+'%"></i></div><div class="gjf">'+(done?"\u{1F389} Target tercapai! Saatnya ambil "+esc(hp)+".":"\u{1F3AF} Tinggal <b>"+sisa+" SPPG</b> lagi")+(from?'<span>dihitung sejak '+dt(from+"T00:00")+'</span>':'')+'</div>'
+  :'<p class="gjf" style="margin:12px 0 0">Tentukan berapa SPPG yang harus selesai supaya Kafah dapat '+esc(hp)+'. Sekarang sudah <b>'+n+' SPPG</b> selesai.</p>')+'</div>'}
+function gajiForm(){var g=gaji||{};
+ modal("Atur Gajian Kafah",fld("g-hp","HP yang didapat",g.hp||"iPhone 15 / 15 Pro","Contoh: iPhone 15 Pro")+row(fld("g-t","Target SPPG selesai *",g.target||"","Misal 20",'inputmode="numeric"'),fld("g-m","Dihitung mulai (opsional)",g.mulai||"","",'type="date"'))+'<small class="hn">Kosongkan tanggal kalau semua SPPG yang sudah selesai ikut dihitung.</small>',function(){
+  var t=parseInt($("g-t").value,10);if(!t||t<1){er("g-t","Isi jumlah SPPG");return false}
+  gaji={hp:$("g-hp").value.trim()||"iPhone 15 / 15 Pro",target:t,mulai:$("g-m").value||""};addLog("Mengatur target gajian Kafah: "+t+" SPPG");toast("Target gajian disimpan");refresh()},"Simpan")}
 function aiCard(){if(!ai||!ai.isi)return "";
  var t=esc(ai.isi).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
  return '<div class="cd aic"><div class="aih"><h2>\u{1F916} Laporan Asisten</h2><small>'+(ai.waktu?ago(ai.waktu):"")+'</small></div>'+(ai.judul?'<p class="ait">'+esc(ai.judul)+'</p>':"")+'<div class="aib">'+t+'</div></div>'}
@@ -343,7 +358,7 @@ P.dashboard=function(){var s=S(),now=new Date(),mo=[],mx=1,C=251.33,off=0;
  for(var i=5;i>=0;i--){var a=new Date(now.getFullYear(),now.getMonth()-i,1),b=new Date(a.getFullYear(),a.getMonth()+1,1);var o={l:a.toLocaleDateString("id-ID",{month:"short"}),a:data.filter(function(x){return x.id>=a&&x.id<b}).length,d:data.filter(function(x){return x.doneAt>=a&&x.doneAt<b}).length};mx=Math.max(mx,o.a,o.d);mo.push(o)}
  var segs=["selesai","proses","belum"].map(function(k){var len=s.n?s[k]/s.n*C:0,h='<circle class="seg" cx="60" cy="60" r="40" fill="none" stroke="'+ST[k].c+'" stroke-width="16" style="transform:rotate(-90deg);transform-origin:60px 60px;stroke-dasharray:0 '+C+';stroke-dashoffset:'+(-off)+'" data-da="'+len+' '+(C-len)+'"/>';off+=len;return h}).join("");
  var up=data.filter(function(d){return d.jadwal&&d.jadwal>=ymd(now)}).sort(function(a,b){return a.jadwal<b.jadwal?-1:1}).slice(0,3);
- return aiCard()+'<div class="g g4">'+stat("Total SPPG",s.n,"n","","sppg")+stat("Nilai Proyek",s.nilai,"rp","","keu","gd")+stat("Pendapatan Diterima",s.terima,"rp","Sisa "+rp(s.sisa),"keu","nv")+stat("Rata-rata Progres",s.prog,"pct",s.selesai+" dari "+s.n+" selesai","mon")+'</div>'+
+ return aiCard()+gajiCard()+'<div class="g g4">'+stat("Total SPPG",s.n,"n","","sppg")+stat("Nilai Proyek",s.nilai,"rp","","keu","gd")+stat("Pendapatan Diterima",s.terima,"rp","Sisa "+rp(s.sisa),"keu","nv")+stat("Rata-rata Progres",s.prog,"pct",s.selesai+" dari "+s.n+" selesai","mon")+'</div>'+
  '<div class="g g2"><div class="cd"><h2>Perkembangan Pengerjaan</h2><div class="chart">'+mo.map(function(m){return '<div class="cg"><div class="bars"><div class="bar" data-h="'+m.a/mx*100+'" title="Ditambahkan: '+m.a+'"></div><div class="bar gd" data-h="'+m.d/mx*100+'" title="Selesai: '+m.d+'"></div></div><small>'+m.l+'</small></div>'}).join("")+'</div><div class="lg"><span><i style="background:var(--teal)"></i>SPPG ditambahkan</span><span><i style="background:var(--gold)"></i>Selesai dikerjakan</span></div></div>'+
  '<div class="cd"><h2>Persentase Progres</h2><div class="dn"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="40" fill="none" stroke="#e4efe9" stroke-width="16"/>'+segs+'</svg><div><b>'+Math.round(s.prog)+'%</b><small>rata-rata</small></div></div><div style="margin-top:14px;display:grid;gap:8px">'+["selesai","proses","belum"].map(function(k){return '<div class="kv"><span>'+pill(k)+'</span><b>'+s[k]+' ('+(s.n?Math.round(s[k]/s.n*100):0)+'%)</b></div>'}).join("")+'</div></div></div>'+
  '<div class="g g2e"><div class="cd"><h2>Ringkasan Pendapatan</h2><div class="kv"><span>Nilai proyek</span><b>'+rp(s.nilai)+'</b></div><div class="kv" style="margin:8px 0"><span>Sudah diterima</span><b>'+rp(s.terima)+'</b></div><div class="kv" style="margin-bottom:12px"><span>Sisa pembayaran</span><b>'+rp(s.sisa)+'</b></div>'+bar(s.nilai?Math.min(100,s.terima/s.nilai*100):0,"var(--gold)")+'<p class="mut" style="margin:8px 0 0">'+(s.nilai?Math.round(Math.min(100,s.terima/s.nilai*100)):0)+'% dari nilai proyek sudah diterima</p></div>'+
@@ -706,6 +721,7 @@ document.addEventListener("click",function(e){
  else if(a==="bast"){var dd=get(id);if(dd.bast&&dd.bast.tgl)bastDoc(id);else bastForm(id)}
  else if(a==="bedit"&&b.dataset.bast){$("bov").classList.remove("open");document.body.classList.remove("bastmode");bastForm(id)}
  else if(a==="bblank")bastBlank();
+ else if(a==="gaji")gajiForm();
  else if(a==="bclose"){$("bov").classList.remove("open");document.body.classList.remove("bastmode")}
  else if(a==="bcall"){document.querySelectorAll(".bci input").forEach(function(x){x.checked=true});if(window.__bcu)window.__bcu()}
  else if(a==="bttdx"){$("b-ttd").value="";$("b-ttdp").innerHTML='<span class="mut">Belum ada gambar</span>';b.hidden=true}

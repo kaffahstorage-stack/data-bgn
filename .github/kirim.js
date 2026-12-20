@@ -88,6 +88,9 @@ async function main() {
     // dipastikan langsung di sini. Kunci: nama SPPG huruf kecil.
     const WILAYAH_PASTI = {
       "sppg sungai pinang": "Tanah Laut",   // Desa Sungai Pinang, Kec. Tambang Ulang (bukan Kec. Sungai Pinang, Kab. Banjar)
+      "sppg jilatan": "Tanah Laut",         // arah Pelaihari
+      "tbs": "Banjarbaru",                  // sekitar Sungai Ulin
+      "batara": "Banjarbaru",               // sekitar Sungai Ulin
     };
     const wilayahOf = d => {
       const pasti = WILAYAH_PASTI[low(d.nama).trim()];

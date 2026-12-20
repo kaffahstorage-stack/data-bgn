@@ -22,6 +22,9 @@ header{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;pad
 .brand img{width:46px;height:46px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .brand b{font-size:20px;letter-spacing:.5px;display:block}
 .brand small{opacity:.8;font-size:12.5px}
+.inst{display:flex;align-items:center;gap:6px;border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:700;font-size:13.5px;padding:10px 14px;border-radius:99px;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.35);cursor:pointer}
+.inst svg{width:17px;height:17px}
+.steps{margin:6px 0 0;padding-left:20px;line-height:1.7;font-size:14.5px}
 main{max-width:720px;margin:-38px auto 0;padding:0 14px}
 .card{background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 4px 20px rgba(15,27,45,.06);margin-bottom:14px}
 .card h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -33,6 +36,7 @@ input:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14
 @media(max-width:520px){.row.st{grid-template-columns:1fr;gap:0}}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:var(--mint);color:var(--navy)}
 .btn.pri{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;box-shadow:0 8px 20px rgba(11,47,107,.25)}
+.btn.danger{background:#fee2e2;color:#b91c1c;grid-column:1/-1}
 .btn.ghost{background:#fff;border:1.5px dashed var(--teal);color:var(--teal)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .btns .btn.pri{grid-column:1/-1}
@@ -95,7 +99,7 @@ nav button.on{color:var(--navy);background:var(--mint)}
 </head>
 <body>
 <header>
-  <div class="brand"><img src="logo.svg" alt="Logo Wiracom"><div><b>WIRACOM</b><small>Invoice / Faktur Penjualan</small></div></div>
+  <div class="brand"><img src="logo.svg" alt="Logo Wiracom"><div style="flex:1"><b>WIRACOM</b><small>Invoice / Faktur Penjualan</small></div><button class="inst" id="inst" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Pasang</button></div>
   <div class="sync"><span class="dot" id="dot"></span><span id="synct">Menghubungkan ke Data SPPG…</span></div>
 </header>
 
@@ -177,6 +181,7 @@ nav button.on{color:var(--navy);background:var(--mint)}
       <button class="btn" id="sig-clr">Hapus coretan</button>
       <button class="btn" id="sig-up">Unggah foto</button>
       <button class="btn pri" id="sig-save">Simpan tanda tangan</button>
+      <button class="btn danger" id="sig-del" hidden>Hapus tanda tangan tersimpan</button>
     </div>
     <input type="file" id="sig-file" accept="image/*" hidden>
     <p class="note">Pengaturan dan tanda tangan disimpan di server, jadi otomatis sama di semua HP yang memakai aplikasi ini.</p>
@@ -193,6 +198,12 @@ nav button.on{color:var(--navy);background:var(--mint)}
 <div class="sheet" id="sheet"><div class="in">
   <input id="sq" placeholder="Cari nama SPPG, kepala, alamat…">
   <div class="list" id="slist"></div>
+</div></div>
+<div class="sheet" id="ish"><div class="in">
+  <h3 style="margin:4px 0 6px">Pasang aplikasi di HP</h3>
+  <p class="note" style="margin:0" id="ish-t"></p>
+  <ol class="steps" id="ish-s"></ol>
+  <div class="btns"><button class="btn pri" id="ish-x">Mengerti</button></div>
 </div></div>
 <div id="toast"></div>
 
@@ -288,52 +299,83 @@ $("f-tgl").onchange=function(){if(!$("f-no")._edited)$("f-no").value=nextNo(this
 function cur(){var o=totals();return{no:$("f-no").value.trim(),tgl:$("f-tgl").value,sales:$("f-sales").value.trim(),kepada:$("f-kpd").value.trim(),alamat:$("f-alm").value.trim(),
  items:items.filter(function(x){return x.nama.trim()||x.harga}).map(function(x){return{nama:x.nama.trim(),harga:x.harga,qty:x.qty}}),total:o.total,dp:o.dp,sisa:o.sisa,sppgId:sel?sel.id:null}}
 
-/* ---------- gambar faktur gaya printer dot-matrix ---------- */
-var COLS=76,MONO='"IBM Plex Mono","Consolas","Courier New",monospace';
-function pR(s,n){s=String(s==null?"":s);return s.length>n?s.slice(0,n):s+" ".repeat(n-s.length)}
-function pL(s,n){s=String(s==null?"":s);return s.length>n?s.slice(-n):" ".repeat(n-s.length)+s}
-function row(a,b,c,d,e){return pR(a,3)+": "+pR(b,34)+" : "+pL(c,12)+" : "+pL(d,4)+" : "+pL(e,12)}
-function chunk(s,n){s=String(s||"");var w=s.split(/\s+/),L=[],l="";w.forEach(function(x){while(x.length>n){if(l){L.push(l);l=""}L.push(x.slice(0,n));x=x.slice(n)}var t=l?l+" "+x:x;if(t.length>n){L.push(l);l=x}else l=t});if(l)L.push(l);return L.length?L:[""]}
+/* ---------- gambar faktur (tampilan modern, isi mengikuti nota lama) ---------- */
+var SANS='"Plus Jakarta Sans",system-ui,sans-serif',MONO='"IBM Plex Mono","Consolas",monospace';
 var logoImg=new Image();logoImg.onload=function(){draw()};logoImg.src="logo.svg";
 var ttdImg=new Image(),ttdSrc="";ttdImg.onload=function(){draw()};
-function build(k){var L=[];function ln(l,r,o){L.push(Object.assign({l:l||"",r:r||""},o||{}))}
- ln(cfg.toko,"",{b:1,ind:1});ln(cfg.alm,"",{ind:1});ln("WA/HP : "+cfg.wa,"",{ind:1});
- ln("Tanggal : "+tglS(k.tgl),"Kepada Yth,");
- ln("Sales   : "+(k.sales||""),(k.kepada||"").toUpperCase(),{rb:1});
- var nl="Nota    : "+(k.no||"")+"   FAKTUR PENJUALAN";
- ln(nl,(k.alamat||"").toUpperCase().slice(0,Math.max(0,COLS-nl.length-2)));
- ln("=".repeat(COLS));ln(row("No.","Kode/Nama Produk","HARGA","QTY","JUMLAH"));ln("=".repeat(COLS));
- var n=0;k.items.forEach(function(it,i){var c=chunk((it.nama||"").toUpperCase(),34);
-  c.forEach(function(t,j){ln(j?row("",t,"","",""):row(String(i+1),t,fm(it.harga),String(it.qty),fm(it.harga*it.qty)));n++})});
- for(;n<10;n++)ln(row("","","","",""));
- ln("-".repeat(COLS));
- ln(cfg.f1,"Total Rp."+pL(fm(k.total),15));
- ln(cfg.f2,"Tunai(DP) "+pL(k.dp?fm(k.dp):"",15));
- ln("","Sisa Rp. "+pL(fm(k.sisa),15),{rb:1});
- ln("","=".repeat(25));
- return L}
-function render(cv,k){var L=build(k),M=95,LH=50,top=95,SIG=330;
- var H=top+L.length*LH+SIG+40;if(cv.height!==H)cv.height=H;var W=cv.width,c=cv.getContext("2d");
+function wrapW(c,s,w){var x=String(s||"").split(/\s+/),L=[],l="";x.forEach(function(t){var z=l?l+" "+t:t;if(c.measureText(z).width>w&&l){L.push(l);l=t}else l=z});if(l)L.push(l);return L.length?L:[""]}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function fit(c,s,w){s=String(s||"");if(c.measureText(s).width<=w)return s;while(s.length&&c.measureText(s+"…").width>w)s=s.slice(0,-1);return s+"…"}
+function render(cv,k){
+ var W=2100,M=90,R=W-M,NAVY="#0b2f6b",TEAL="#0e9f9a",INK="#0f1b2d",MUT="#64748b",LINE="#dbe3ee";
+ var c=cv.getContext("2d");
+ // kolom tabel
+ var X={no:M,nm:M+100,hg:1330,qt:1520,jm:R},RH=58,MINR=8;
+ c.font="600 30px "+SANS;
+ var rows=[];k.items.forEach(function(it,i){wrapW(c,(it.nama||"").toUpperCase(),X.hg-X.nm-250).forEach(function(t,j){rows.push({i:i,first:!j,t:t,it:it})})});
+ var nr=Math.max(rows.length,MINR);
+ var tY=500,tH=70+nr*RH,bY=tY+tH+50,sY=bY+330,H=sY+370;
+ if(cv.height!==H)cv.height=H;
  if(cfg.ttd!==ttdSrc){ttdSrc=cfg.ttd;if(ttdSrc)ttdImg.src=ttdSrc}
+ c.setTransform(1,0,0,1,0,0);c.textBaseline="alphabetic";
  c.fillStyle="#fff";c.fillRect(0,0,W,H);
- c.font="500 40px "+MONO;var cw=c.measureText("M").width,fs=40*(W-2*M)/(cw*COLS);
- var F=function(b){return (b?"700 ":"500 ")+fs.toFixed(1)+"px "+MONO};c.font=F();cw=c.measureText("M").width;
- var lg=LH*3-12,lgx=M,ind=lg+26;
- if(logoImg.complete&&logoImg.naturalWidth)c.drawImage(logoImg,lgx,top-LH+14,lg,lg);
- c.fillStyle="#111";c.textBaseline="alphabetic";
- L.forEach(function(o,i){var y=top+i*LH;c.font=F(o.b);c.textAlign="left";c.fillText(o.l,M+(o.ind?ind:0),y);
-  if(o.r){c.font=F(o.rb);c.textAlign="right";c.fillText(o.r,W-M,y)}});
- // tanda tangan
- var y0=top+L.length*LH+20;c.textAlign="left";c.font=F();
- var cols=[2,20,38];["Penerima","Pengirim","Hormat Kami,"].forEach(function(t,i){c.fillText(t,M+cols[i]*cw,y0)});
- var ys=y0+LH*5;
- ["(            )","(            )"].forEach(function(t,i){c.fillText(t,M+(cols[i]-1)*cw,ys)});
- var nm=cfg.nama?"( "+cfg.nama+" )":"(            )";c.fillText(nm,M+(cols[2]-1)*cw,ys);
- if(cfg.ttd&&ttdImg.complete&&ttdImg.naturalWidth){var bx=M+(cols[2]-1)*cw,bw=Math.max(nm.length,14)*cw,bh=LH*3.6,r=Math.min(bw/ttdImg.naturalWidth,bh/ttdImg.naturalHeight),tw=ttdImg.naturalWidth*r,th=ttdImg.naturalHeight*r;
-  c.drawImage(ttdImg,bx+(bw-tw)/2,y0+16+(bh-th)/2,tw,th)}
- // cap LUNAS bila sisa 0
- if(k.total>0&&k.dp>0&&k.sisa<=0){c.save();c.translate(W-M-300,y0+LH*2.3);c.rotate(-.18);c.globalAlpha=.85;c.strokeStyle=c.fillStyle="#c8102e";
-  c.lineWidth=7;c.strokeRect(-190,-70,380,140);c.lineWidth=3;c.strokeRect(-174,-54,348,108);c.textAlign="center";c.font='800 78px "Plus Jakarta Sans",sans-serif';c.fillText("LUNAS",0,24);c.restore()}
+ var g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,NAVY);g.addColorStop(1,TEAL);
+ c.fillStyle=g;c.fillRect(0,0,W,16);c.fillRect(0,H-16,W,16);
+ // ---- kop ----
+ if(logoImg.complete&&logoImg.naturalWidth)c.drawImage(logoImg,M,62,150,150);
+ c.textAlign="left";c.fillStyle=NAVY;c.font="800 50px "+SANS;c.fillText(fit(c,cfg.toko,880),M+180,112);
+ c.fillStyle=MUT;c.font="500 28px "+SANS;c.fillText(fit(c,cfg.alm,880),M+180,158);
+ c.fillStyle=INK;c.font="600 28px "+SANS;c.fillText("WA/HP : "+(cfg.wa||""),M+180,200);
+ c.textAlign="right";c.fillStyle=TEAL;c.font="800 50px "+SANS;c.fillText("FAKTUR PENJUALAN",R,112);
+ c.font="700 30px "+MONO;var nt=k.no||"-",nw=c.measureText(nt).width+50;rr(c,R-nw,138,nw,56,28);c.fillStyle="#e6f7f5";c.fill();
+ c.fillStyle=NAVY;c.fillText(nt,R-25,177);
+ c.strokeStyle=LINE;c.lineWidth=2;c.beginPath();c.moveTo(M,252);c.lineTo(R,252);c.stroke();
+ // ---- info nota & pelanggan ----
+ c.textAlign="left";
+ [["Tanggal",tglS(k.tgl)],["Sales",k.sales||"-"],["Nota",k.no||"-"]].forEach(function(r,i){var y=320+i*52;
+  c.fillStyle=MUT;c.font="600 28px "+SANS;c.fillText(r[0],M,y);c.fillText(":",M+150,y);c.fillStyle=INK;c.font="600 30px "+SANS;c.fillText(r[1],M+180,y)});
+ var kx=1250,kw2=R-kx;rr(c,kx,282,kw2,180,22);c.fillStyle="#f3f8fc";c.fill();c.strokeStyle=LINE;c.lineWidth=2;c.stroke();
+ c.fillStyle=TEAL;c.fillRect(kx,282+22,8,136);
+ c.fillStyle=MUT;c.font="600 26px "+SANS;c.fillText("Kepada Yth,",kx+40,328);
+ c.fillStyle=NAVY;c.font="800 40px "+SANS;c.fillText(fit(c,(k.kepada||"-").toUpperCase(),kw2-70),kx+40,382);
+ c.fillStyle=INK;c.font="500 28px "+SANS;c.fillText(fit(c,(k.alamat||"").toUpperCase(),kw2-70),kx+40,430);
+ // ---- tabel ----
+ rr(c,M,tY,R-M,tH,18);c.save();c.clip();
+ c.fillStyle=g;c.fillRect(M,tY,R-M,70);
+ var y=tY+70,lastI=-1,band=false;
+ for(var r=0;r<nr;r++){var ro=rows[r];if(ro)band=ro.i%2===1;else band=(k.items.length+r-rows.length)%2===1;if(band){c.fillStyle="#f6f9fc";c.fillRect(M,y+r*RH,R-M,RH)}}
+ c.restore();
+ rr(c,M,tY,R-M,tH,18);c.strokeStyle=LINE;c.lineWidth=2;c.stroke();
+ c.strokeStyle="#e6ecf3";c.lineWidth=2;[X.nm-20,X.hg+20,X.qt+20].forEach(function(x){c.beginPath();c.moveTo(x,tY+70);c.lineTo(x,tY+tH);c.stroke()});
+ c.fillStyle="#fff";c.font="700 25px "+SANS;var hy=tY+45;
+ c.textAlign="center";c.fillText("NO.",(X.no+X.nm-20)/2,hy);
+ c.textAlign="left";c.fillText("KODE / NAMA PRODUK",X.nm,hy);
+ c.textAlign="right";c.fillText("HARGA",X.hg,hy);c.textAlign="center";c.fillText("QTY",(X.hg+20+X.qt+20)/2,hy);c.textAlign="right";c.fillText("JUMLAH",X.jm-30,hy);
+ rows.forEach(function(ro,r){var yy=y+r*RH+39;c.fillStyle=INK;
+  if(ro.first){c.textAlign="center";c.font="700 28px "+SANS;c.fillStyle=MUT;c.fillText(String(ro.i+1),(X.no+X.nm-20)/2,yy);
+   c.fillStyle=INK;c.font="500 29px "+MONO;c.textAlign="right";c.fillText(fm(ro.it.harga),X.hg,yy);
+   c.textAlign="center";c.fillText(String(ro.it.qty),(X.hg+20+X.qt+20)/2,yy);
+   c.textAlign="right";c.font="700 29px "+MONO;c.fillText(fm(ro.it.harga*ro.it.qty),X.jm-30,yy)}
+  c.textAlign="left";c.fillStyle=INK;c.font="600 30px "+SANS;c.fillText(ro.t,X.nm,yy)});
+ // ---- ucapan & total ----
+ c.textAlign="left";c.fillStyle=NAVY;c.font="800 34px "+SANS;c.fillText(cfg.f1||"",M,bY+44);
+ c.fillStyle=MUT;c.font="500 28px "+SANS;c.fillText(cfg.f2||"",M,bY+90);
+ c.font="500 24px "+SANS;c.fillStyle="#94a3b8";c.fillText(k.items.length+" item · "+k.items.reduce(function(a,x){return a+(+x.qty||0)},0)+" qty",M,bY+136);
+ var tx=1330,tw=R-tx;
+ function trow(l,v,yy,b){c.textAlign="left";c.fillStyle=MUT;c.font="600 28px "+SANS;c.fillText(l,tx+10,yy);c.textAlign="right";c.fillStyle=INK;c.font=(b?"700 ":"500 ")+"30px "+MONO;c.fillText(v,R-10,yy)}
+ trow("Total Rp.",fm(k.total),bY+36,1);trow("Tunai (DP)",k.dp?fm(k.dp):"-",bY+88);
+ rr(c,tx,bY+118,tw,84,18);c.fillStyle=g;c.fill();
+ c.textAlign="left";c.fillStyle="#fff";c.font="700 30px "+SANS;c.fillText("Sisa Rp.",tx+28,bY+172);c.textAlign="right";c.font="800 40px "+MONO;c.fillText(fm(k.sisa),R-28,bY+174);
+ // cap LUNAS
+ if(k.total>0&&k.dp>0&&k.sisa<=0){c.save();c.translate(1000,bY+120);c.rotate(-.16);c.globalAlpha=.85;c.strokeStyle=c.fillStyle="#c8102e";
+  c.lineWidth=7;rr(c,-180,-68,360,136,16);c.stroke();c.lineWidth=3;rr(c,-164,-52,328,104,10);c.stroke();c.textAlign="center";c.font="800 74px "+SANS;c.fillText("LUNAS",0,26);c.restore()}
+ // ---- tanda tangan ----
+ var cx=[M+260,W/2,R-260],ly=sY+230;
+ ["Penerima","Pengirim","Hormat Kami,"].forEach(function(t,i){c.textAlign="center";c.fillStyle=MUT;c.font="600 28px "+SANS;c.fillText(t,cx[i],sY+20);
+  c.strokeStyle="#94a3b8";c.lineWidth=2;c.beginPath();c.moveTo(cx[i]-200,ly);c.lineTo(cx[i]+200,ly);c.stroke()});
+ if(cfg.ttd&&ttdImg.complete&&ttdImg.naturalWidth){var s=Math.min(380/ttdImg.naturalWidth,170/ttdImg.naturalHeight),iw=ttdImg.naturalWidth*s,ih=ttdImg.naturalHeight*s;c.drawImage(ttdImg,cx[2]-iw/2,sY+40+(175-ih)/2,iw,ih)}
+ c.textAlign="center";c.fillStyle=INK;c.font="700 28px "+SANS;if(cfg.nama)c.fillText(cfg.nama,cx[2],ly+40);
+ c.fillStyle="#94a3b8";c.font="500 22px "+SANS;c.fillText(cfg.toko||"",cx[2],ly+(cfg.nama?76:40));
 }
 var drawT;function draw(){clearTimeout(drawT);drawT=setTimeout(function(){render($("pv"),cur())},40)}
 
@@ -375,7 +417,7 @@ $("hist").onclick=function(e){var b=e.target.closest("button");if(!b)return;var 
 
 /* ---------- pengaturan & tanda tangan ---------- */
 var SF={"o-toko":"toko","o-alm":"alm","o-wa":"wa","o-pre":"pre","o-sales":"sales","o-f1":"f1","o-f2":"f2","o-nama":"nama"};
-function fillSet(){Object.keys(SF).forEach(function(i){$(i).value=cfg[SF[i]]||""});$("sigprev").innerHTML=cfg.ttd?'<img src="'+esc(cfg.ttd)+'" alt="Tanda tangan">':"Belum ada tanda tangan"}
+function fillSet(){Object.keys(SF).forEach(function(i){$(i).value=cfg[SF[i]]||""});$("sig-del").hidden=!cfg.ttd;$("sigprev").innerHTML=cfg.ttd?'<img src="'+esc(cfg.ttd)+'" alt="Tanda tangan">':"Belum ada tanda tangan"}
 $("o-save").onclick=function(){Object.keys(SF).forEach(function(i){cfg[SF[i]]=$(i).value.trim()});cfg.pre=(cfg.pre||"PJT").replace(/[^\w]/g,"").toUpperCase()||"PJT";if(!$("f-sales").value)$("f-sales").value=cfg.sales;save();fillSet();if(!$("f-no")._edited)$("f-no").value=nextNo($("f-tgl").value);draw();toast("Pengaturan tersimpan")};
 var sig=$("sig"),sc,drawn=false,last=null;
 function sizeSig(){var r=sig.getBoundingClientRect();if(!r.width)return;var d=window.devicePixelRatio||1;sig.width=r.width*d;sig.height=r.height*d;sc=sig.getContext("2d");sc.scale(d,d);sc.lineCap="round";sc.lineJoin="round";sc.lineWidth=3;sc.strokeStyle="#0b2f6b";drawn=false}
@@ -390,6 +432,7 @@ function trimToPng(src){var x=src.getContext("2d"),w=src.width,h=src.height,d=x.
  var s2=Math.min(1,600/(c-a)),o=document.createElement("canvas");o.width=Math.round((c-a)*s2);o.height=Math.round((e-b)*s2);
  o.getContext("2d").drawImage(src,a,b,c-a,e-b,0,0,o.width,o.height);return o.toDataURL("image/png")}
 $("sig-save").onclick=function(){if(!drawn){toast("Tanda tangan dulu di kotak");return}var u=trimToPng(sig);if(!u){toast("Coretan terlalu tipis, coba lagi");return}cfg.ttd=u;save();fillSet();draw();sizeSig();toast("Tanda tangan tersimpan")};
+$("sig-del").onclick=function(){if(!confirm("Hapus tanda tangan yang tersimpan? Nota berikutnya tidak akan memakai tanda tangan sampai kamu membuat yang baru."))return;cfg.ttd="";ttdSrc="";save();fillSet();draw();toast("Tanda tangan dihapus")};
 $("sig-up").onclick=function(){$("sig-file").click()};
 $("sig-file").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
  var s=Math.min(1,1200/im.width),cv=document.createElement("canvas");cv.width=im.width*s;cv.height=im.height*s;var x=cv.getContext("2d");x.drawImage(im,0,0,cv.width,cv.height);
@@ -402,7 +445,21 @@ function go(p){document.querySelectorAll("nav button").forEach(function(x){x.cla
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.p)}});
 
 fillSet();prodList();resetForm();
-(document.fonts&&document.fonts.load?Promise.all([document.fonts.load('500 40px "IBM Plex Mono"'),document.fonts.load('700 40px "IBM Plex Mono"'),document.fonts.load('800 78px "Plus Jakarta Sans"')]):Promise.resolve()).then(draw,draw);
+(document.fonts&&document.fonts.load?Promise.all([document.fonts.load('500 30px "IBM Plex Mono"'),document.fonts.load('700 30px "IBM Plex Mono"'),document.fonts.load('600 30px "Plus Jakarta Sans"'),document.fonts.load('800 78px "Plus Jakarta Sans"')]):Promise.resolve()).then(draw,draw);
+/* ---------- tombol pasang aplikasi (PWA) ---------- */
+var dpr=null,isStd=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(!isStd)$("inst").hidden=false;
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();dpr=e;$("inst").hidden=false});
+addEventListener("appinstalled",function(){$("inst").hidden=true;dpr=null;toast("Aplikasi terpasang di layar utama ✅")});
+$("inst").onclick=function(){
+ if(dpr){dpr.prompt();dpr.userChoice.then(function(r){if(r.outcome==="accepted")$("inst").hidden=true;dpr=null});return}
+ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ $("ish-t").textContent=ios?"Di iPhone/iPad, pasang lewat Safari:":"Kalau jendela pemasangan tidak muncul, pasang lewat menu Chrome:";
+ $("ish-s").innerHTML=ios?"<li>Buka halaman ini di <b>Safari</b></li><li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas)</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b></li>"
+  :"<li>Buka halaman ini di <b>Chrome</b></li><li>Ketuk menu <b>⋮</b> di kanan atas</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b></li><li>Ketuk <b>Instal</b>, ikon Invoice akan muncul di layar HP</li>";
+ $("ish").classList.add("on")};
+$("ish-x").onclick=function(){$("ish").classList.remove("on")};
+$("ish").onclick=function(e){if(e.target===this)this.classList.remove("on")};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 </body>

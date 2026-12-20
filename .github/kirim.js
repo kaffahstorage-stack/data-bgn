@@ -70,9 +70,9 @@ async function main() {
     // Daftar dapur untuk website: nama SPPG, status, WILAYAH (disimpulkan dari alamat, alamatnya sendiri tidak dikirim)
     // dan tanggal selesai. Tanpa kepala, alamat, telepon, harga.
     const WILAYAH = [
-      ["Banjarbaru", /banjarbaru|landasan ulin|liang anggang|cempaka|guntung|syamsudin noor|loktabat|mentaos|sungai besar|kemuning|sungai ulin/],
+      ["Banjarbaru", /banjarbaru|landasan ulin|liang anggang|cempaka|guntung|\bgt\.? ?(manggis|payung)|syamsudin noor|loktabat|mentaos|sungai besar|kemuning|sungai ulin/],
       ["Banjarmasin", /banjarmasin|kelayan|pekapuran|alalak|teluk tiram|sungai jingah|\bkuin\b|kertak baru|surgi mufti/],
-      ["Tanah Laut", /tanah laut|pelaihari|pleihari|bati[- ]?bati|takisung|jorong|kurau|panyipatan|kintap|tambang ulang/],
+      ["Tanah Laut", /tanah laut|pelaihari|pleihari|bati[- ]?bati|takisung|jorong|kurau|panyipatan|kintap|tambang ulang|batu ampar|sungai jelai|martadah/],
       ["Hulu Sungai Selatan", /hulu sungai selatan|\bhss\b|kandangan|angkinang|\bdaha\b|telaga langsat/],
       ["Hulu Sungai Tengah", /hulu sungai tengah|\bhst\b|barabai|batu benawa|pagat|haruyan|pandawan/],
       ["Hulu Sungai Utara", /hulu sungai utara|\bhsu\b|amuntai|alabio|babirik|sungai pandan/],
@@ -84,7 +84,14 @@ async function main() {
       ["Tabalong", /tabalong|murung pudak|kelua|muara uya|haruai|upau/],
       ["Banjar", /kab(upaten|\.)? ?banjar\b|\bbanjar\b|martapura|gambut|sungai tabuk|astambul|kertak hanyar|karang intan|mataraman|simpang empat|pengaron|aluh/],
     ];
+    // Dapur yang wilayahnya tidak bisa dibaca dari nama/alamat (nama tempatnya ada di lebih dari satu kabupaten),
+    // dipastikan langsung di sini. Kunci: nama SPPG huruf kecil.
+    const WILAYAH_PASTI = {
+      "sppg sungai pinang": "Tanah Laut",   // Desa Sungai Pinang, Kec. Tambang Ulang (bukan Kec. Sungai Pinang, Kab. Banjar)
+    };
     const wilayahOf = d => {
+      const pasti = WILAYAH_PASTI[low(d.nama).trim()];
+      if (pasti) return pasti;
       const t = [d.nama, d.alamat, (d.bast || {}).kota].map(low).join(" ");
       const hit = WILAYAH.find(([, re]) => re.test(t));
       return hit ? hit[0] : "Lainnya";

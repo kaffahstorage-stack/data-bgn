@@ -257,6 +257,7 @@ body{background-color:#f4fbf7;background-image:linear-gradient(rgba(15,157,110,.
 .rtn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px var(--disp);box-shadow:0 2px 6px rgba(0,0,0,.18)}.rtn.s{background:#06402f;font-size:15px}
 .mnum{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px system-ui;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3)}.mnum.s{width:34px;height:34px;background:#06402f;font-size:16px}
 .apx{color:#b45309!important}
+.softtile{filter:saturate(.75) contrast(.95) brightness(1.04)}
 </style>
 </head>
 <body>
@@ -447,7 +448,7 @@ function loadLeaflet(cb){if(window.L)return cb();if(!document.getElementById("lf
  var sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";sc.onload=cb;sc.onerror=function(){toast("Peta gagal dimuat, cek internet")};document.head.appendChild(sc)}
 function hasLoc(d){return d.loc&&isFinite(d.loc.lat)&&isFinite(d.loc.lng)}
 function dirUrl(d){return "https://www.google.com/maps/dir/?api=1&destination="+d.loc.lat+","+d.loc.lng}
-function tiles(m){L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:"&copy; OpenStreetMap &copy; CARTO"}).addTo(m)}
+function tiles(m){L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,className:"softtile",attribution:"&copy; OpenStreetMap"}).addTo(m)}
 var BJB={lat:-3.44305,lng:114.83085},rute=null;
 function isHS(d){return /HULU SUNGAI|\bHS[UTS]\b|AMUNTAI|BARABAI|KANDANGAN|DAHA|BATU BENAWA|RANTAU KARAU|ALABIO|PAMINGGIR|BABIRIK|HANTAKAN|HARUYAN|LABUAN AMAS|PANDAWAN|ANGKINANG|SIMPUR|LOKSADO|TELAGA LANGSAT/i.test((d.nama||"")+" "+(d.alamat||""))}
 function hav(a,b){var R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x))}
@@ -459,7 +460,7 @@ function buatRute(){var wil=$("rw")?$("rw").value:"hs",st=$("rs")?$("rs").value:
  var go=function(start){var left=pts.slice(),cur=start,ord=[];while(left.length){left.sort(function(a,b){return hav(cur,a.loc)-hav(cur,b.loc)});var nx=left.shift();ord.push(nx);cur=nx.loc}
   rute={start:start,mine:mine,stops:ord,legs:null,line:null,km:null,dur:null,opt:[$("ro")?$("ro").value:"bjb",wil,st]};refresh2();
   var co=[start].concat(ord.map(function(d){return d.loc})).map(function(p){return p.lng.toFixed(5)+","+p.lat.toFixed(5)}).join(";");
-  fetch("https://router.project-osrm.org/route/v1/driving/"+co+"?overview=full&geometries=geojson").then(function(r){return r.json()}).then(function(j){if(!j.routes||!j.routes[0])throw 0;var R=j.routes[0];rute.line=R.geometry.coordinates.map(function(c){return [c[1],c[0]]});rute.legs=R.legs.map(function(l){return {km:l.distance/1000,s:l.duration}});rute.km=R.distance/1000;rute.dur=R.duration;refresh2()}).catch(function(){toast("Jalur jalan tidak tersedia, pakai garis lurus")})};
+  fetch("https://router.project-osrm.org/trip/v1/driving/"+co+"?source=first&roundtrip=false&destination=any&overview=full&geometries=geojson").then(function(r){return r.json()}).then(function(j){if(!j.trips||!j.trips[0])throw 0;var R=j.trips[0],wp=j.waypoints;var o2=ord.map(function(d,i){return {d:d,k:wp[i+1].waypoint_index}}).sort(function(a,b){return a.k-b.k}).map(function(x){return x.d});rute.stops=o2;rute.line=R.geometry.coordinates.map(function(c){return [c[1],c[0]]});rute.legs=R.legs.map(function(l){return {km:l.distance/1000,s:l.duration}});rute.km=R.distance/1000;rute.dur=R.duration;refresh2()}).catch(function(){toast("Jalur jalan tidak tersedia, pakai garis lurus")})};
  if(mine&&navigator.geolocation){toast("Mencari lokasi\u2026");navigator.geolocation.getCurrentPosition(function(p){go({lat:p.coords.latitude,lng:p.coords.longitude})},function(){toast("GPS tidak tersedia, mulai dari Banjarbaru");go(BJB)},{enableHighAccuracy:true,timeout:15000})}else go(BJB)}
 function gmRute(){var o=rute.start,st=rute.stops,dest=st[st.length-1].loc,wp=st.slice(0,-1).slice(0,9).map(function(d){return d.loc.lat+","+d.loc.lng}).join("|");return "https://www.google.com/maps/dir/?api=1&origin="+o.lat+","+o.lng+"&destination="+dest.lat+","+dest.lng+(wp?"&waypoints="+encodeURIComponent(wp):"")+"&travelmode=driving"}
 P.peta=function(){var w=data.filter(hasLoc),wo=data.filter(function(d){return !hasLoc(d)});

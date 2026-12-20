@@ -251,6 +251,12 @@ body{background-color:#f4fbf7;background-image:linear-gradient(rgba(15,157,110,.
 .lk{border:0;background:none;color:var(--teal);font:700 13px inherit;cursor:pointer;padding:0 2px;text-decoration:underline}
 .nol .li{gap:10px;align-items:center}.nol .li small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .leaflet-container{font:inherit}
+.rtp,.rtl{margin-bottom:14px}.rth{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:10px}.rth b{font:800 16px var(--disp);color:var(--navy)}.rth small{color:var(--mut)}
+.rtf{display:flex;flex-wrap:wrap;gap:8px}.rtf .in{width:auto;flex:1 1 180px;min-height:42px}@media(max-width:600px){.rtf .in,.rtf .btn{flex:1 1 100%;justify-content:center}}
+.rts{display:grid;gap:2px}.rti{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #eef4f1}.rti:last-child{border:0}.rti b{display:block;font-size:14px}.rti small{display:block;color:var(--mut);font-size:12.5px}
+.rtn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px var(--disp);box-shadow:0 2px 6px rgba(0,0,0,.18)}.rtn.s{background:#06402f;font-size:15px}
+.mnum{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px system-ui;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3)}.mnum.s{width:34px;height:34px;background:#06402f;font-size:16px}
+.apx{color:#b45309!important}
 </style>
 </head>
 <body>
@@ -441,14 +447,35 @@ function loadLeaflet(cb){if(window.L)return cb();if(!document.getElementById("lf
  var sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";sc.onload=cb;sc.onerror=function(){toast("Peta gagal dimuat, cek internet")};document.head.appendChild(sc)}
 function hasLoc(d){return d.loc&&isFinite(d.loc.lat)&&isFinite(d.loc.lng)}
 function dirUrl(d){return "https://www.google.com/maps/dir/?api=1&destination="+d.loc.lat+","+d.loc.lng}
-function tiles(m){L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"}).addTo(m)}
+function tiles(m){L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:"&copy; OpenStreetMap &copy; CARTO"}).addTo(m)}
+var BJB={lat:-3.44305,lng:114.83085},rute=null;
+function isHS(d){return /HULU SUNGAI|\bHS[UTS]\b|AMUNTAI|BARABAI|KANDANGAN|DAHA|BATU BENAWA|RANTAU KARAU|ALABIO|PAMINGGIR|BABIRIK|HANTAKAN|HARUYAN|LABUAN AMAS|PANDAWAN|ANGKINANG|SIMPUR|LOKSADO|TELAGA LANGSAT/i.test((d.nama||"")+" "+(d.alamat||""))}
+function hav(a,b){var R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x))}
+function fmtKm(k){return (k<10?k.toFixed(1):Math.round(k))+" km"}
+function fmtDur(s){var m=Math.round(s/60);return m<60?m+" mnt":Math.floor(m/60)+" j "+(m%60)+" mnt"}
+function buatRute(){var wil=$("rw")?$("rw").value:"hs",st=$("rs")?$("rs").value:"open",mine=$("ro")&&$("ro").value==="me";
+ var pts=data.filter(hasLoc).filter(function(d){return (wil==="all"||isHS(d))&&(st==="all"||d.status!=="selesai")});
+ if(!pts.length){toast("Tidak ada SPPG berlokasi yang cocok dengan pilihan ini");return}
+ var go=function(start){var left=pts.slice(),cur=start,ord=[];while(left.length){left.sort(function(a,b){return hav(cur,a.loc)-hav(cur,b.loc)});var nx=left.shift();ord.push(nx);cur=nx.loc}
+  rute={start:start,mine:mine,stops:ord,legs:null,line:null,km:null,dur:null,opt:[$("ro")?$("ro").value:"bjb",wil,st]};refresh2();
+  var co=[start].concat(ord.map(function(d){return d.loc})).map(function(p){return p.lng.toFixed(5)+","+p.lat.toFixed(5)}).join(";");
+  fetch("https://router.project-osrm.org/route/v1/driving/"+co+"?overview=full&geometries=geojson").then(function(r){return r.json()}).then(function(j){if(!j.routes||!j.routes[0])throw 0;var R=j.routes[0];rute.line=R.geometry.coordinates.map(function(c){return [c[1],c[0]]});rute.legs=R.legs.map(function(l){return {km:l.distance/1000,s:l.duration}});rute.km=R.distance/1000;rute.dur=R.duration;refresh2()}).catch(function(){toast("Jalur jalan tidak tersedia, pakai garis lurus")})};
+ if(mine&&navigator.geolocation){toast("Mencari lokasi\u2026");navigator.geolocation.getCurrentPosition(function(p){go({lat:p.coords.latitude,lng:p.coords.longitude})},function(){toast("GPS tidak tersedia, mulai dari Banjarbaru");go(BJB)},{enableHighAccuracy:true,timeout:15000})}else go(BJB)}
+function gmRute(){var o=rute.start,st=rute.stops,dest=st[st.length-1].loc,wp=st.slice(0,-1).slice(0,9).map(function(d){return d.loc.lat+","+d.loc.lng}).join("|");return "https://www.google.com/maps/dir/?api=1&origin="+o.lat+","+o.lng+"&destination="+dest.lat+","+dest.lng+(wp?"&waypoints="+encodeURIComponent(wp):"")+"&travelmode=driving"}
 P.peta=function(){var w=data.filter(hasLoc),wo=data.filter(function(d){return !hasLoc(d)});
- return '<div class="mapw"><div class="mapleg">'+Object.keys(ST).map(function(k){return '<span><i style="background:'+ST[k].c+'"></i>'+ST[k].l+' ('+w.filter(function(d){return d.status===k}).length+')</span>'}).join("")+'<span class="mut">'+w.length+' dari '+data.length+' SPPG sudah punya lokasi</span></div><div id="map" class="mapbox"></div></div>'+
+ var ro=rute?rute.opt:["bjb","hs","open"],sel=function(id,v,arr){return '<select class="in" id="'+id+'">'+arr.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===v?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select>'};
+ var rp='<div class="cd rtp noprint"><div class="rth"><b>\u{1F9ED} Rute kunjungan</b><small>Urut dari yang terdekat dulu</small></div><div class="rtf">'+sel("ro",ro[0],[["bjb","Mulai dari Banjarbaru"],["me","Mulai dari lokasi saya"]])+sel("rw",ro[1],[["hs","Hulu Sungai (HSU/HST/HSS)"],["all","Semua wilayah"]])+sel("rs",ro[2],[["open","Belum selesai saja"],["all","Semua status"]])+'<button class="btn gold" data-act="rute" type="button">'+(rute?"Buat ulang":"Buat rute")+'</button>'+(rute?'<button class="btn ol" data-act="rutex" type="button">Hapus rute</button>':'')+'</div></div>';
+ var rl=rute?'<div class="cd rtl"><div class="rth"><b>Urutan kunjungan \u00b7 '+rute.stops.length+' dapur</b>'+(rute.km?'<small>Total \u00b1'+fmtKm(rute.km)+' \u00b7 '+fmtDur(rute.dur)+' berkendara</small>':'<small>Menghitung jalur jalan\u2026</small>')+'</div><div class="rts"><div class="rti"><span class="rtn s">\u{1F3E0}</span><div><b>'+(rute.mine?"Lokasi saya":"Banjarbaru")+'</b><small>Titik berangkat</small></div></div>'+rute.stops.map(function(d,i){var lg=rute.legs&&rute.legs[i];return '<div class="rti"><span class="rtn" style="background:'+ST[d.status].c+'">'+(i+1)+'</span><div style="flex:1;min-width:0"><b>'+esc(d.nama)+'</b><small>'+ST[d.status].l+(lg?' \u00b7 '+fmtKm(lg.km)+' \u00b7 '+fmtDur(lg.s)+' dari titik sebelumnya':' \u00b7 \u00b1'+fmtKm(hav(i?rute.stops[i-1].loc:rute.start,d.loc))+' garis lurus')+(d.loc.approx?' \u00b7 lokasi perkiraan':'')+'</small></div><a class="btn ol sm" href="'+dirUrl(d)+'" target="_blank" rel="noopener" aria-label="Arahkan">\u{1F9ED}</a></div>'}).join("")+'</div><a class="btn gold" style="margin-top:12px;width:100%;justify-content:center" href="'+gmRute()+'" target="_blank" rel="noopener">Buka seluruh rute di Google Maps</a>'+(rute.stops.length>10?'<small class="hn">Google Maps hanya menerima 10 tujuan pertama.</small>':'')+'</div>':'';
+ return rp+'<div class="mapw"><div class="mapleg">'+Object.keys(ST).map(function(k){return '<span><i style="background:'+ST[k].c+'"></i>'+ST[k].l+' ('+w.filter(function(d){return d.status===k}).length+')</span>'}).join("")+'<span class="mut">'+w.length+' dari '+data.length+' SPPG sudah punya lokasi</span></div><div id="map" class="mapbox"></div></div>'+rl+
  (wo.length?'<div class="cd"><h2>Belum punya lokasi \u00b7 '+wo.length+'</h2><div class="nol">'+wo.map(function(d){return '<div class="li"><i style="background:'+ST[d.status].c+'"></i><div style="flex:1;min-width:0"><b>'+esc(d.nama)+'</b><small>'+esc(d.alamat||"-")+'</small></div><button class="btn ol sm" data-act="loc" data-id="'+d.id+'">\u{1F4CD} Atur lokasi</button></div>'}).join("")+'</div></div>':'')}
 function initMap(){var el=$("map");if(!el)return;loadLeaflet(function(){if(!$("map"))return;if(gmap){gmap.remove();gmap=null}
  gmap=L.map("map",{zoomControl:true}).setView(KALSEL,8);tiles(gmap);var pts=[];
  data.filter(hasLoc).forEach(function(d){var c=ST[d.status].c,po=pcOf(d);pts.push([d.loc.lat,d.loc.lng]);
-  L.circleMarker([d.loc.lat,d.loc.lng],{radius:10,color:"#fff",weight:3,fillColor:c,fillOpacity:1}).addTo(gmap).bindPopup('<div class="mpop"><b>'+esc(d.nama)+'</b><span class="tag" style="background:'+c+'22;color:'+c+'">'+ST[d.status].l+'</span><small>Kepala: '+esc(d.kepala||"-")+(po?' \u00b7 \u{1F5A5}\uFE0F '+esc(po.pc):'')+'</small><small>'+esc(d.alamat||"")+'</small><div class="mpb"><a class="btn sm" href="'+dirUrl(d)+'" target="_blank" rel="noopener">\u{1F9ED} Arahkan</a><button class="btn ol sm" data-act="loc" data-id="'+d.id+'">Ubah lokasi</button></div></div>')});
+  L.circleMarker([d.loc.lat,d.loc.lng],{radius:10,color:"#fff",weight:3,fillColor:c,fillOpacity:1}).addTo(gmap).bindPopup('<div class="mpop"><b>'+esc(d.nama)+'</b><span class="tag" style="background:'+c+'22;color:'+c+'">'+ST[d.status].l+'</span><small>Kepala: '+esc(d.kepala||"-")+(po?' \u00b7 \u{1F5A5}\uFE0F '+esc(po.pc):'')+'</small><small>'+esc(d.alamat||"")+'</small>'+(d.loc.approx?'<small class="apx">\u{1F4CD} Lokasi perkiraan (tingkat desa). Geser lewat "Ubah lokasi" kalau sudah di tempat.</small>':'')+'<div class="mpb"><a class="btn sm" href="'+dirUrl(d)+'" target="_blank" rel="noopener">\u{1F9ED} Arahkan</a><button class="btn ol sm" data-act="loc" data-id="'+d.id+'">Ubah lokasi</button></div></div>')});
+ if(rute){var ln=rute.line||[[rute.start.lat,rute.start.lng]].concat(rute.stops.map(function(d){return [d.loc.lat,d.loc.lng]}));L.polyline(ln,{color:"#0a7a56",weight:5,opacity:.85,dashArray:rute.line?null:"8 8"}).addTo(gmap);
+  L.marker([rute.start.lat,rute.start.lng],{icon:L.divIcon({className:"",html:'<div class="mnum s">\u{1F3E0}</div>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(gmap).bindPopup(rute.mine?"Lokasi saya":"Banjarbaru (titik berangkat)");
+  rute.stops.forEach(function(d,i){L.marker([d.loc.lat,d.loc.lng],{icon:L.divIcon({className:"",html:'<div class="mnum" style="background:'+ST[d.status].c+'">'+(i+1)+'</div>',iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:1000}).addTo(gmap).bindPopup('<b>'+(i+1)+'. '+esc(d.nama)+'</b>')});
+  pts=ln}
  if(pts.length)gmap.fitBounds(pts,{padding:[40,40],maxZoom:14});setTimeout(function(){gmap.invalidateSize()},200)})}
 function parseLoc(t){var m=String(t).match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);return m?{lat:+m[1],lng:+m[2]}:null}
 function locForm(id){var d=get(id),cur=hasLoc(d)?{lat:d.loc.lat,lng:d.loc.lng}:null,lm=null,pin=null;
@@ -756,6 +783,8 @@ document.addEventListener("click",function(e){
  else if(a==="bedit"&&b.dataset.bast){$("bov").classList.remove("open");document.body.classList.remove("bastmode");bastForm(id)}
  else if(a==="bblank")bastBlank();
  else if(a==="gaji")gajiForm();
+ else if(a==="rute")buatRute();
+ else if(a==="rutex"){rute=null;refresh2()}
  else if(a==="loc"){if(gmap)gmap.closePopup();locForm(id)}
  else if(a==="bclose"){$("bov").classList.remove("open");document.body.classList.remove("bastmode")}
  else if(a==="bcall"){document.querySelectorAll(".bci input").forEach(function(x){x.checked=true});if(window.__bcu)window.__bcu()}

@@ -1,4 +1,4 @@
-const V="invoice-v2",CORE=["./","./index.html","./manifest.webmanifest","./logo.svg","./icon-192.png","./icon-512.png","./maskable-512.png","./apple-touch-icon.png"];
+const V="invoice-v3",CORE=["./","./index.html","./manifest.webmanifest","./logo.svg","./icon-192.png","./icon-512.png","./maskable-512.png","./apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("invoice-")&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{

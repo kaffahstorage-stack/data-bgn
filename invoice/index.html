@@ -168,6 +168,12 @@ nav button.on{color:var(--navy);background:var(--mint)}
     </div>
     <label for="o-f1">Ucapan baris 1</label><input id="o-f1">
     <label for="o-f2">Ucapan baris 2</label><input id="o-f2">
+    <label>Rekening pembayaran (tampil di nota)</label>
+    <div class="row">
+      <div><input id="o-bank" placeholder="Bank, contoh BCA"></div>
+      <div><input id="o-rek" inputmode="numeric" placeholder="Nomor rekening"></div>
+    </div>
+    <label for="o-an">Atas nama rekening</label><input id="o-an" placeholder="Nama pemilik rekening">
     <label for="o-nama">Nama di bawah "Hormat Kami"</label><input id="o-nama" placeholder="Nama lengkap">
     <div class="btns"><button class="btn pri" id="o-save">Simpan pengaturan</button></div>
     <p class="note">Nomor nota dibuat otomatis: awalan + tanggal (hhbbtt) + urutan hari itu, contoh <b>PJT-201226001</b>.</p>
@@ -225,7 +231,7 @@ function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTi
 
 /* ---------- state ---------- */
 var LK="wrc-inv-local";
-var DEF={toko:"WIRACOM BANJARBARU",alm:"JL.Sidomulyo 2 No.08 Gt.Payung",wa:"0823 3735 4131",pre:"PJT",sales:"",f1:"*** Terima Kasih ***",f2:"Sampai Jumpa Kembali",nama:"",ttd:""};
+var DEF={toko:"WIRACOM BANJARBARU",alm:"JL.Sidomulyo 2 No.08 Gt.Payung",wa:"0823 3735 4131",pre:"PJT",sales:"",f1:"*** Terima Kasih ***",f2:"Sampai Jumpa Kembali",nama:"",ttd:"",bank:"BCA",rek:"7895396010",an:""};
 var cfg=Object.assign({},DEF),list=[];
 var sppg=[],sel=null,items=[];
 try{var lc=JSON.parse(localStorage.getItem(LK)||"null");if(lc){Object.assign(cfg,lc.cfg||{});list=lc.list||[]}}catch(e){}
@@ -360,7 +366,12 @@ function render(cv,k){
  // ---- ucapan & total ----
  c.textAlign="left";c.fillStyle=NAVY;c.font="800 34px "+SANS;c.fillText(cfg.f1||"",M,bY+44);
  c.fillStyle=MUT;c.font="500 28px "+SANS;c.fillText(cfg.f2||"",M,bY+90);
- c.font="500 24px "+SANS;c.fillStyle="#94a3b8";c.fillText(k.items.length+" item · "+k.items.reduce(function(a,x){return a+(+x.qty||0)},0)+" qty",M,bY+136);
+ if(cfg.rek){var px=M,py=bY+124,pw=660,ph=cfg.an?160:124;rr(c,px,py,pw,ph,18);c.fillStyle="#f3f8fc";c.fill();c.strokeStyle=LINE;c.lineWidth=2;c.stroke();
+  c.fillStyle=TEAL;c.fillRect(px,py+18,8,ph-36);
+  c.fillStyle=TEAL;c.font="700 22px "+SANS;c.fillText("PEMBAYARAN TRANSFER",px+36,py+42);
+  c.fillStyle=NAVY;c.font="800 34px "+SANS;var bk=(cfg.bank||"").toUpperCase();c.fillText(bk,px+36,py+92);
+  var bw2=bk?c.measureText(bk).width+24:0;c.fillStyle=INK;c.font="700 36px "+MONO;c.fillText(String(cfg.rek).replace(/\s+/g,"").replace(/(\d{3})(\d{3})(\d+)/,"$1 $2 $3"),px+36+bw2,py+92);
+  if(cfg.an){c.fillStyle=MUT;c.font="600 26px "+SANS;c.fillText(fit(c,"a.n. "+cfg.an,pw-70),px+36,py+136)}}
  var tx=1330,tw=R-tx;
  function trow(l,v,yy,b){c.textAlign="left";c.fillStyle=MUT;c.font="600 28px "+SANS;c.fillText(l,tx+10,yy);c.textAlign="right";c.fillStyle=INK;c.font=(b?"700 ":"500 ")+"30px "+MONO;c.fillText(v,R-10,yy)}
  trow("Total Rp.",fm(k.total),bY+36,1);trow("Tunai (DP)",k.dp?fm(k.dp):"-",bY+88);
@@ -416,7 +427,7 @@ $("hist").onclick=function(e){var b=e.target.closest("button");if(!b)return;var 
  else if(confirm("Hapus faktur "+k.no+" dari riwayat?")){list=list.filter(function(x){return x!==k});save();renderHist();if(!$("f-no")._edited){$("f-no").value=nextNo($("f-tgl").value);draw()}}};
 
 /* ---------- pengaturan & tanda tangan ---------- */
-var SF={"o-toko":"toko","o-alm":"alm","o-wa":"wa","o-pre":"pre","o-sales":"sales","o-f1":"f1","o-f2":"f2","o-nama":"nama"};
+var SF={"o-toko":"toko","o-alm":"alm","o-wa":"wa","o-pre":"pre","o-sales":"sales","o-f1":"f1","o-f2":"f2","o-nama":"nama","o-bank":"bank","o-rek":"rek","o-an":"an"};
 function fillSet(){Object.keys(SF).forEach(function(i){$(i).value=cfg[SF[i]]||""});$("sig-del").hidden=!cfg.ttd;$("sigprev").innerHTML=cfg.ttd?'<img src="'+esc(cfg.ttd)+'" alt="Tanda tangan">':"Belum ada tanda tangan"}
 $("o-save").onclick=function(){Object.keys(SF).forEach(function(i){cfg[SF[i]]=$(i).value.trim()});cfg.pre=(cfg.pre||"PJT").replace(/[^\w]/g,"").toUpperCase()||"PJT";if(!$("f-sales").value)$("f-sales").value=cfg.sales;save();fillSet();if(!$("f-no")._edited)$("f-no").value=nextNo($("f-tgl").value);draw();toast("Pengaturan tersimpan")};
 var sig=$("sig"),sc,drawn=false,last=null;

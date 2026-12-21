@@ -258,6 +258,7 @@ body{background-color:#f4fbf7;background-image:linear-gradient(rgba(15,157,110,.
 .mnum{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px system-ui;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3)}.mnum.s{width:34px;height:34px;background:#06402f;font-size:16px}
 .apx{color:#b45309!important}
 .softtile{filter:saturate(.75) contrast(.95) brightness(1.04)}
+.leaflet-control-layers{border:0!important;border-radius:12px!important;box-shadow:0 2px 10px rgba(0,0,0,.2)!important;font:600 13px system-ui}.leaflet-control-layers-expanded{padding:6px 10px!important}.leaflet-control-layers label{margin:3px 0}
 </style>
 </head>
 <body>
@@ -448,7 +449,13 @@ function loadLeaflet(cb){if(window.L)return cb();if(!document.getElementById("lf
  var sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";sc.onload=cb;sc.onerror=function(){toast("Peta gagal dimuat, cek internet")};document.head.appendChild(sc)}
 function hasLoc(d){return d.loc&&isFinite(d.loc.lat)&&isFinite(d.loc.lng)}
 function dirUrl(d){return "https://www.google.com/maps/dir/?api=1&destination="+d.loc.lat+","+d.loc.lng}
-function tiles(m){L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,className:"softtile",attribution:"&copy; OpenStreetMap"}).addTo(m)}
+function tiles(m){var E="https://server.arcgisonline.com/ArcGIS/rest/services/",o={maxZoom:19,maxNativeZoom:18};
+ var jalan=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,className:"softtile",attribution:"&copy; OpenStreetMap"});
+ var sat=L.layerGroup([L.tileLayer(E+"World_Imagery/MapServer/tile/{z}/{y}/{x}",Object.assign({attribution:"Citra &copy; Esri, Maxar, Earthstar"},o)),L.tileLayer(E+"Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",Object.assign({opacity:.9},o)),L.tileLayer(E+"Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",o)]);
+ var pick="jalan";try{pick=localStorage.getItem("petaLayer")||"jalan"}catch(e){}
+ (pick==="sat"?sat:jalan).addTo(m);
+ L.control.layers({"\u{1F5FA}\uFE0F Peta jalan":jalan,"\u{1F6F0}\uFE0F Satelit":sat},null,{position:"topright",collapsed:false}).addTo(m);
+ m.on("baselayerchange",function(e){try{localStorage.setItem("petaLayer",e.layer===sat?"sat":"jalan")}catch(x){}})}
 var BJB={lat:-3.44305,lng:114.83085},rute=null;
 function isHS(d){return /HULU SUNGAI|\bHS[UTS]\b|AMUNTAI|BARABAI|KANDANGAN|DAHA|BATU BENAWA|RANTAU KARAU|ALABIO|PAMINGGIR|BABIRIK|HANTAKAN|HARUYAN|LABUAN AMAS|PANDAWAN|ANGKINANG|SIMPUR|LOKSADO|TELAGA LANGSAT/i.test((d.nama||"")+" "+(d.alamat||""))}
 function hav(a,b){var R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x))}

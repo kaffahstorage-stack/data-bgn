@@ -261,6 +261,23 @@ body{background-color:#f4fbf7;background-image:linear-gradient(rgba(15,157,110,.
 .leaflet-control-layers{border:0!important;border-radius:12px!important;box-shadow:0 2px 10px rgba(0,0,0,.2)!important;font:600 13px system-ui}.leaflet-control-layers-expanded{padding:6px 10px!important}.leaflet-control-layers label{margin:3px 0}
 .gjp{display:block;font-size:13px;font-weight:700;opacity:.85;font-feature-settings:"tnum"}.gjm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.gjm div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 10px;min-width:0}.gjm small{display:block;font-size:11px;opacity:.8}.gjm b{display:block;font-size:13px;font-feature-settings:"tnum";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhot{width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:14px;border:2px solid #7c3aed;box-shadow:0 2px 6px rgba(0,0,0,.3)}.hotb{margin-left:auto}.rti small b{color:var(--navy)}
+.khr{background:linear-gradient(135deg,#06402f,#0a7a56 65%,#0f9d6e);color:#fff;border:0;display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin-bottom:16px}
+.khm small,.khp small{display:block;opacity:.8;font-size:12.5px}.khm b{display:block;font:800 30px var(--disp);letter-spacing:-.5px;font-feature-settings:"tnum"}.khm span{opacity:.85;font-size:13px}
+.khp{text-align:right;align-self:center}.khp b{font:800 26px var(--disp);color:#fde68a}
+.khbar{grid-column:1/-1;height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin:6px 0 4px}.khbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fbbf24,#fde68a)}
+.khs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.khs div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;min-width:0}.khs small{display:block;font-size:11.5px;opacity:.85}.khs b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-feature-settings:"tnum"}
+@media(max-width:600px){.khs{grid-template-columns:1fr 1fr}.khm b{font-size:24px}}
+.ktb{margin:12px 0 10px}.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}.chip span{opacity:.65;margin-left:3px}
+.kg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.kc{border-left:4px solid var(--c);display:flex;flex-direction:column;gap:10px;padding:14px 16px}
+.kct{display:flex;align-items:flex-start;gap:10px}.kct .gr{flex:1;min-width:0}.kcn{display:block;font-size:14.5px;line-height:1.3}.kck{display:block;margin-top:3px;color:var(--mut);font-size:12.5px}.kck b{color:var(--ink)}
+.kcn3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#f5faf7;border-radius:12px;padding:8px 10px}.kcn3 small{display:block;color:var(--mut);font-size:11px}.kcn3 b{display:block;font-size:13px;font-feature-settings:"tnum";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kcn3 .ok{color:#1f9d63}.kcn3 .no{color:var(--red)}
+.kcm{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px}.kcm span>small{display:block;font-size:11px}.kcm .dpc b{font-size:12.5px}
+.kcc{font-size:12.5px;background:#fffaf0;border-radius:10px;padding:6px 10px;color:#7a5b12}
+.kca{display:flex;gap:8px;margin-top:auto}.kca .btn{flex:1;justify-content:center}
+mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
+.kha{white-space:nowrap;font-feature-settings:"tnum"}.khb{display:flex;gap:6px}.li small+small{margin-top:1px}
+@media(max-width:600px){#khi .li{flex-wrap:wrap}#khi .khb{width:100%;justify-content:flex-end}}
 </style>
 </head>
 <body>
@@ -357,7 +374,7 @@ function bar(p,c){return '<div class="pb"><i data-w="'+p+'"'+(c?' style="--c:'+c
 function S(){var o={n:data.length,belum:0,proses:0,selesai:0,nilai:0,terima:0,prog:0};data.forEach(function(d){o[d.status]++;o.nilai+=d.harga;o.terima+=paid(d);o.prog+=d.progress});o.prog=o.n?o.prog/o.n:0;o.sisa=Math.max(0,o.nilai-o.terima);return o}
 function stat(t,v,f,sub,ic,cl){return '<div class="cd stat"><div class="si '+(cl||"")+'">'+I(ic)+'</div><div><small>'+t+'</small><b data-n="'+v+'" data-f="'+f+'"></b>'+(sub?'<small>'+sub+'</small>':'')+'</div></div>'}
 function empty(t){return '<div class="empty">'+t+'</div>'}
-function opts(sel,all){return (all?'<option value="all">'+all+'</option>':'')+data.map(function(d){return '<option value="'+d.id+'"'+(d.id==sel?' selected':'')+'>'+esc(d.nama)+'</option>'}).join("")}
+function opts(sel,all){return (all?'<option value="all">'+all+'</option>':'')+data.map(function(d){return '<option value="'+d.id+'"'+(d.id==sel?' selected':'')+'>'+esc(d.nama)+(d.kepala?' \u2014 K SPPG '+esc(d.kepala):'')+'</option>'}).join("")}
 
 var P={};
 function gajiCard(){var g=gaji||{},hp=g.hp||"iPhone 15 / 15 Pro",t=+g.target||0,from=g.mulai||"",n=data.filter(function(d){return d.status==="selesai"&&(!from||(d.doneAt&&ymd(new Date(d.doneAt))>=from))}).length,pct=t?Math.min(100,n/t*100):0,sisa=Math.max(0,t-n),done=t&&n>=t,hg=+g.harga||0,per=hg&&t?hg/t:0;
@@ -529,12 +546,33 @@ P.monitoring=function(){var s=S(),r=data.slice().sort(function(a,b){return({pros
  return '<div class="g g4">'+stat("Sedang dikerjakan",s.proses,"n","","mon","gd")+stat("Belum dikerjakan",s.belum,"n","","sppg","nv")+stat("Sudah dikerjakan",s.selesai,"n","","dash")+stat("Rata-rata progres",s.prog,"pct","","lap")+'</div>'+
  (r.length?'<div class="sg">'+r.map(function(d){return '<div class="cd sc" style="--c:'+ST[d.status].c+'"><div class="r"><div class="av">'+esc(ini(d.nama))+'</div><div class="gr"><h3>'+esc(d.nama)+'</h3><small>Diperbarui '+(d.upd?ago(d.upd):"belum pernah")+(tsl(d)?' · Selesai '+tsl(d):'')+'</small></div>'+pill(d.status)+'</div>'+cat(d)+'<div><div class="kv" style="margin-bottom:6px"><span>Progres pengerjaan</span><b id="pv'+d.id+'">'+d.progress+'%</b></div>'+bar(d.progress,ST[d.status].c)+'</div><input class="rg" type="range" min="0" max="100" step="5" value="'+d.progress+'" data-id="'+d.id+'" aria-label="Progres '+esc(d.nama)+'"><select class="in" data-sel="st" data-id="'+d.id+'">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(k===d.status?" selected":"")+'>'+ST[k].l+'</option>'}).join("")+'</select></div>'}).join("")+'</div>':empty("Belum ada SPPG untuk dipantau."))};
 
-P.keuangan=function(){var s=S(),h=[];data.forEach(function(d){d.bayar.forEach(function(b){h.push({d:d,b:b})})});h.sort(function(a,b){return b.b.tgl-a.b.tgl});
+function hl(t,q){t=esc(t||"");if(!q)return t;var i=t.toLowerCase().indexOf(esc(q).toLowerCase());return i<0?t:t.slice(0,i)+'<mark>'+t.slice(i,i+esc(q).length)+'</mark>'+t.slice(i+esc(q).length)}
+var KF=[["all","Semua"],["belum","Belum bayar"],["sebagian","Kurang"],["lunas","Lunas"],["aneh","Janggal"],["kosong","Harga kosong"]];
+function kq(){return (ui.kq||"").trim().toLowerCase()}
+function kMatch(d){var q=kq();return !q||((d.nama||"")+" "+(d.kepala||"")).toLowerCase().indexOf(q)>-1}
+function lastPay(d){return d.bayar.reduce(function(m,b){return Math.max(m,b.tgl||0)},0)}
+function keuList(){var f=ui.kf||"all",q=kq(),r=data.filter(function(d){return kMatch(d)&&(f==="all"||pst(d).k===f)});
+ var srt={sisa:function(a,b){return (b.harga-paid(b))-(a.harga-paid(a))},nama:function(a,b){return (a.nama||"").localeCompare(b.nama||"","id")},kepala:function(a,b){return (a.kepala||"").localeCompare(b.kepala||"","id")},baru:function(a,b){return lastPay(b)-lastPay(a)}}[ui.ksrt||"sisa"];r.sort(srt);
+ if(!r.length)return empty(q?'Tidak ada SPPG atau K SPPG yang cocok dengan "'+esc(ui.kq)+'".':"Tidak ada SPPG di kelompok ini.");
+ return '<div class="kg">'+r.map(function(d){var p=paid(d),h=+d.harga||0,x=pst(d),pc=h?Math.min(100,p/h*100):0;
+  return '<div class="cd kc" style="--c:'+x.c+'"><div class="kct"><div class="gr"><b class="kcn">'+hl(d.nama,q)+'</b><small class="kck">\u{1F464} K SPPG: <b>'+(d.kepala?hl(d.kepala,q):'<span class="mut">belum diisi</span>')+'</b></small></div>'+ptag(d)+'</div>'+
+  '<div class="kcn3"><div><small>Nilai</small><b>'+(h?rp(h):'<span class="mut">\u2014</span>')+'</b></div><div><small>Diterima</small><b class="ok">'+rp(p)+'</b></div><div><small>Sisa</small><b'+(h-p>0?' class="no"':'')+'>'+rp(Math.max(0,h-p))+'</b></div></div>'+
+  bar(pc,x.k==="lunas"?"#1f9d63":"var(--gold)")+
+  '<div class="kcm"><span class="dpc"><small class="mut">DP</small>'+dpInfo(d)+'</span><span><small class="mut">Pekerjaan</small><b style="color:'+ST[d.status].c+'">'+ST[d.status].l+'</b></span>'+(lastPay(d)?'<span><small class="mut">Bayar terakhir</small><b>'+dt(lastPay(d))+'</b></span>':'')+'</div>'+
+  (d.catKeu?'<div class="kcc">\u{1F4DD} '+esc(d.catKeu)+'</div>':'')+
+  '<div class="kca"><button class="btn sm" data-act="pay" data-id="'+d.id+'">+ Bayar</button><button class="btn ol sm" data-act="hdp" data-id="'+d.id+'">\u270F\uFE0F Edit</button></div></div>'}).join("")+'</div>'}
+function keuHist(){var q=kq(),h=[];data.forEach(function(d){if(kMatch(d))d.bayar.forEach(function(b){h.push({d:d,b:b})})});h.sort(function(a,b){return b.b.tgl-a.b.tgl});
+ return h.length?h.map(function(x){return '<div class="li"><i style="background:'+(x.b.jenis==="dp"?"var(--gold)":x.b.jenis==="lunas"?"#1f9d63":"var(--teal)")+'"></i><div style="flex:1;min-width:0"><b>'+hl(x.d.nama,q)+'</b><small>K SPPG: '+hl(x.d.kepala||"-",q)+'</small><small>'+(x.b.jenis?'<span class="jn">'+JN[x.b.jenis]+'</span> ':'')+dt(x.b.tgl)+(x.b.note?" \u00b7 "+esc(x.b.note):"")+'</small></div><b class="kha">'+rp(x.b.amt)+'</b><div class="khb"><button class="btn ol sm" data-act="bedit" data-id="'+x.d.id+'" data-b="'+x.b.id+'">Edit</button><button class="btn ol sm rd" data-act="bdel" data-id="'+x.d.id+'" data-b="'+x.b.id+'">Hapus</button></div></div>'}).join(""):empty(q?"Tidak ada transaksi untuk pencarian ini.":"Belum ada transaksi. Catat pembayaran lewat tombol + Bayar.")}
+function keuChips(){var c={all:data.length};data.forEach(function(d){var k=pst(d).k;c[k]=(c[k]||0)+1});var f=ui.kf||"all";
+ return KF.filter(function(k){return k[0]==="all"||c[k[0]]}).map(function(k){return '<button type="button" class="chip'+(f===k[0]?" on":"")+'" data-act="kf" data-v="'+k[0]+'">'+k[1]+' <span>'+(c[k[0]]||0)+'</span></button>'}).join("")}
+P.keuangan=function(){var s=S(),pct=s.nilai?Math.min(100,s.terima/s.nilai*100):0,c={};data.forEach(function(d){var k=pst(d).k;c[k]=(c[k]||0)+1});
  var nb=data.filter(function(d){return d.status==="selesai"&&pst(d).k==="belum"}),an=data.filter(function(d){return pst(d).k==="aneh"});
- var warn=(nb.length?'<div class="cd kw rd"><b>\u{1F534} '+nb.length+' SPPG sudah selesai tapi belum dibayar</b><small>'+nb.map(function(d){return esc(d.nama)+" ("+rp(d.harga)+")"}).join(" · ")+'</small></div>':"")+(an.length?'<div class="cd kw or"><b>⚠️ '+an.length+' data pembayaran janggal, mohon dicek</b><small>'+an.map(function(d){return esc(d.nama)+": "+pst(d).l}).join(" · ")+'</small></div>':"");
- return '<div class="g g4">'+stat("Nilai Proyek",s.nilai,"rp","","keu","gd")+stat("Sudah Diterima",s.terima,"rp","","keu")+stat("Sisa Pembayaran",s.sisa,"rp","","keu","nv")+stat("Terbayar",s.nilai?Math.min(100,s.terima/s.nilai*100):0,"pct","","lap")+'</div>'+warn+
- '<div class="cd tw g" style="display:block"><h2>Pembayaran per SPPG</h2>'+(data.length?'<table class="kt"><thead><tr><th>SPPG</th><th>Nilai</th><th>DP</th><th>Diterima</th><th>Sisa</th><th>Status</th><th></th></tr></thead><tbody>'+data.map(function(d){var p=paid(d);return '<tr><td data-label="SPPG"><b>'+esc(d.nama)+'</b><small class="mut">'+ST[d.status].l+'</small></td><td data-label="Nilai">'+(d.harga?rp(d.harga):'<span class="mut">belum diisi</span>')+'</td><td data-label="DP" class="dpc">'+dpInfo(d)+'</td><td data-label="Diterima">'+rp(p)+'</td><td data-label="Sisa">'+rp(Math.max(0,d.harga-p))+bar(d.harga?Math.min(100,p/d.harga*100):0,"var(--gold)")+'</td><td data-label="Status">'+ptag(d)+(d.catKeu?'<small class="mut" style="display:block;margin-top:4px">\u{1F4DD} '+esc(d.catKeu)+'</small>':'')+'</td><td data-label="" class="kact"><button class="btn sm" data-act="pay" data-id="'+d.id+'">+ Bayar</button><button class="btn ol sm" data-act="hdp" data-id="'+d.id+'">✏️ Edit</button></td></tr>'}).join("")+'</tbody></table>':empty("Belum ada SPPG."))+'</div>'+
- '<div class="cd"><h2>Riwayat Transaksi</h2>'+(h.length?h.map(function(x){return '<div class="li"><i style="background:'+(x.b.jenis==="dp"?"var(--gold)":x.b.jenis==="lunas"?"#1f9d63":"var(--teal)")+'"></i><div style="flex:1"><b>'+esc(x.d.nama)+'</b><small>'+(x.b.jenis?'<span class="jn">'+JN[x.b.jenis]+'</span> ':'')+dt(x.b.tgl)+(x.b.note?" · "+esc(x.b.note):"")+'</small></div><b>'+rp(x.b.amt)+'</b><button class="btn ol sm" data-act="bedit" data-id="'+x.d.id+'" data-b="'+x.b.id+'">Edit</button><button class="btn ol sm rd" data-act="bdel" data-id="'+x.d.id+'" data-b="'+x.b.id+'">Hapus</button></div>'}).join(""):empty("Belum ada transaksi. Catat pembayaran lewat tombol + Bayar."))+'</div>'};
+ var warn=(nb.length?'<div class="cd kw rd"><b>\u{1F534} '+nb.length+' SPPG sudah selesai tapi belum dibayar</b><small>'+nb.map(function(d){return esc(d.nama)+(d.kepala?" \u2013 K SPPG "+esc(d.kepala):"")+" ("+rp(d.harga)+")"}).join(" \u00b7 ")+'</small></div>':"")+(an.length?'<div class="cd kw or"><b>\u26A0\uFE0F '+an.length+' data pembayaran janggal, mohon dicek</b><small>'+an.map(function(d){return esc(d.nama)+": "+pst(d).l}).join(" \u00b7 ")+'</small></div>':"");
+ var hero='<div class="cd khr"><div class="khm"><small>Sudah diterima</small><b>'+rp(s.terima)+'</b><span>dari nilai proyek '+rp(s.nilai)+'</span></div><div class="khp"><b>'+Math.round(pct)+'%</b><small>terbayar</small></div><div class="khbar"><i style="width:'+pct+'%"></i></div>'+
+  '<div class="khs"><div><small>Sisa tagihan</small><b>'+rp(s.sisa)+'</b></div><div><small>\u2705 Lunas</small><b>'+(c.lunas||0)+' SPPG</b></div><div><small>\u{1F7E1} Kurang</small><b>'+(c.sebagian||0)+' SPPG</b></div><div><small>\u{1F534} Belum bayar</small><b>'+(c.belum||0)+' SPPG</b></div></div></div>';
+ return hero+warn+
+ '<div class="cd" style="display:block"><div class="kth"><h2 style="margin:0">Pembayaran per SPPG</h2></div><div class="tb noprint ktb"><input class="in s" id="kq" type="search" placeholder="Cari nama SPPG atau nama K SPPG" value="'+esc(ui.kq||"")+'"><select class="in" id="ksrt">'+[["sisa","Sisa terbesar"],["nama","Nama SPPG A\u2013Z"],["kepala","Nama K SPPG A\u2013Z"],["baru","Terakhir dibayar"]].map(function(o){return '<option value="'+o[0]+'"'+((ui.ksrt||"sisa")===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></div><div class="chips" id="kfc">'+keuChips()+'</div><div id="kl">'+keuList()+'</div></div>'+
+ '<div class="cd"><h2>Riwayat Transaksi</h2><div id="khi">'+keuHist()+'</div></div>'};
 
 P.jadwal=function(){var n=new Date();if(ui.m<0){ui.y=n.getFullYear();ui.m=n.getMonth()}
  var first=new Date(ui.y,ui.m,1),pad=(first.getDay()+6)%7,days=new Date(ui.y,ui.m+1,0).getDate(),ev={},c="";
@@ -722,7 +760,7 @@ function pay(id,bid){if(!data.length)return toast("Tambah SPPG terlebih dahulu")
  upd(true);$("p-s").onchange=function(){upd(true)};window.__pju=upd}
 function hdp(id){var d=get(id),p=paid(d),n=d.bayar.length;
  var chip=function(l,v){return '<button type="button" class="chip" data-act="hset" data-v="'+v+'">'+l+'</button>'};
- modal("Edit Keuangan",'<p class="mut" style="margin:0 0 12px;font-weight:600">'+esc(d.nama)+'</p>'+
+ modal("Edit Keuangan",'<p class="mut" style="margin:0 0 12px;font-weight:600">'+esc(d.nama)+(d.kepala?'<br><small>\u{1F464} K SPPG: '+esc(d.kepala)+'</small>':'')+'</p>'+
   row(fld("h-h","Nilai proyek (Rp)",d.harga?d.harga.toLocaleString("id-ID"):"","5.500.000",'inputmode="numeric" data-fmt="1"'),fld("h-d","DP disepakati (Rp) (opsional)",d.dp?d.dp.toLocaleString("id-ID"):"","Misal 2.000.000",'inputmode="numeric" data-fmt="1"'))+
   fld("h-p","Total sudah dibayar (Rp)",p?p.toLocaleString("id-ID"):"0","0",'inputmode="numeric" data-fmt="1"')+
   '<div class="chips">'+chip("Belum bayar","0")+chip("Sebesar DP","dp")+chip("✅ Lunas","lunas")+'</div>'+
@@ -813,6 +851,7 @@ document.addEventListener("click",function(e){
  else if(a==="rute")buatRute();
  else if(a==="inap"){inap.on=!inap.on;if(inap.on&&!inap.list&&!inap.busy)loadInap();else refresh2()}
  else if(a==="inapr")loadInap();
+ else if(a==="kf"){ui.kf=b.dataset.v;$("kfc").innerHTML=keuChips();$("kl").innerHTML=keuList();post();persist()}
  else if(a==="rutex"){rute=null;refresh2()}
  else if(a==="loc"){if(gmap)gmap.closePopup();locForm(id)}
  else if(a==="bclose"){$("bov").classList.remove("open");document.body.classList.remove("bastmode")}
@@ -843,11 +882,13 @@ document.addEventListener("click",function(e){
 document.addEventListener("input",function(e){var t=e.target;
  if(t.dataset.fmt){var g=t.value.replace(/\D/g,"");t.value=g?(+g).toLocaleString("id-ID"):""}
  else if(t.id==="q"){ui.q=t.value;$("sl").innerHTML=list();post()}
+ else if(t.id==="kq"){ui.kq=t.value;$("kl").innerHTML=keuList();$("khi").innerHTML=keuHist();post()}
  else if(t.id==="pq"){ui.pq=t.value;$("pcl").innerHTML=pcList()}
  else if(t.classList.contains("rg")){var c=t.closest(".sc");c.querySelector("b[id]").textContent=t.value+"%";c.querySelector(".pb i").style.width=t.value+"%"}});
 document.addEventListener("change",function(e){var t=e.target;
  if(["dbas","drg","dd1","dd2"].indexOf(t.id)>-1){ui[t.id]=t.value;refresh2();try{localStorage.setItem(UK,JSON.stringify(ui))}catch(x){}return}
  if(t.id==="flt"||t.id==="srt"){ui[t.id==="flt"?"flt":"sort"]=t.value;$("sl").innerHTML=list();post();persist()}
+ else if(t.id==="ksrt"){ui.ksrt=t.value;$("kl").innerHTML=keuList();post();persist()}
  else if(t.id==="psrt"){ui.psort=t.value;$("pcl").innerHTML=pcList();persist()}
  else if(t.dataset.sel==="st")setStatus(+t.dataset.id,t.value);
  else if(t.classList.contains("rg"))setProg(+t.dataset.id,+t.value);

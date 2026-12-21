@@ -259,6 +259,7 @@ body{background-color:#f4fbf7;background-image:linear-gradient(rgba(15,157,110,.
 .apx{color:#b45309!important}
 .softtile{filter:saturate(.75) contrast(.95) brightness(1.04)}
 .leaflet-control-layers{border:0!important;border-radius:12px!important;box-shadow:0 2px 10px rgba(0,0,0,.2)!important;font:600 13px system-ui}.leaflet-control-layers-expanded{padding:6px 10px!important}.leaflet-control-layers label{margin:3px 0}
+.gjp{display:block;font-size:13px;font-weight:700;opacity:.85;font-feature-settings:"tnum"}.gjm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.gjm div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 10px;min-width:0}.gjm small{display:block;font-size:11px;opacity:.8}.gjm b{display:block;font-size:13px;font-feature-settings:"tnum";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -358,14 +359,14 @@ function empty(t){return '<div class="empty">'+t+'</div>'}
 function opts(sel,all){return (all?'<option value="all">'+all+'</option>':'')+data.map(function(d){return '<option value="'+d.id+'"'+(d.id==sel?' selected':'')+'>'+esc(d.nama)+'</option>'}).join("")}
 
 var P={};
-function gajiCard(){var g=gaji||{},hp=g.hp||"iPhone 15 / 15 Pro",t=+g.target||0,from=g.mulai||"",n=data.filter(function(d){return d.status==="selesai"&&(!from||(d.doneAt&&ymd(new Date(d.doneAt))>=from))}).length,pct=t?Math.min(100,n/t*100):0,sisa=Math.max(0,t-n),done=t&&n>=t;
- return '<div class="cd gjc'+(done?" ok":"")+'"><div class="gjt"><div class="gji">'+(done?"\u{1F389}":"\u{1F4F1}")+'</div><div class="gr"><small>Gajian Kafah</small><b>'+esc(hp)+'</b></div><button class="btn sm gjb" data-act="gaji" type="button">'+(t?"Atur":"Atur target")+'</button></div>'+
- (t?'<div class="gjn"><b>'+n+'</b><span>/ '+t+' SPPG selesai</span></div><div class="gjbar"><i style="width:'+pct+'%"></i></div><div class="gjf">'+(done?"\u{1F389} Target tercapai! Saatnya ambil "+esc(hp)+".":"\u{1F3AF} Tinggal <b>"+sisa+" SPPG</b> lagi")+(from?'<span>dihitung sejak '+dt(from+"T00:00")+'</span>':'')+'</div>'
+function gajiCard(){var g=gaji||{},hp=g.hp||"iPhone 15 / 15 Pro",t=+g.target||0,from=g.mulai||"",n=data.filter(function(d){return d.status==="selesai"&&(!from||(d.doneAt&&ymd(new Date(d.doneAt))>=from))}).length,pct=t?Math.min(100,n/t*100):0,sisa=Math.max(0,t-n),done=t&&n>=t,hg=+g.harga||0,per=hg&&t?hg/t:0;
+ return '<div class="cd gjc'+(done?" ok":"")+'"><div class="gjt"><div class="gji">'+(done?"\u{1F389}":"\u{1F4F1}")+'</div><div class="gr"><small>Gajian Kafah</small><b>'+esc(hp)+'</b>'+(hg?'<span class="gjp">'+rp(hg)+'</span>':'')+'</div><button class="btn sm gjb" data-act="gaji" type="button">'+(t?"Atur":"Atur target")+'</button></div>'+
+ (t?'<div class="gjn"><b>'+n+'</b><span>/ '+t+' SPPG selesai</span></div><div class="gjbar"><i style="width:'+pct+'%"></i></div><div class="gjf">'+(done?"\u{1F389} Target tercapai! Saatnya ambil "+esc(hp)+".":"\u{1F3AF} Tinggal <b>"+sisa+" SPPG</b> lagi")+(from?'<span>dihitung sejak '+dt(from+"T00:00")+'</span>':'')+'</div>'+(per?'<div class="gjm"><div><small>Terkumpul</small><b>'+rp(Math.min(n,t)*per)+'</b></div><div><small>Kurang</small><b>'+rp(sisa*per)+'</b></div><div><small>Per SPPG</small><b>'+rp(per)+'</b></div></div>':'')
   :'<p class="gjf" style="margin:12px 0 0">Tentukan berapa SPPG yang harus selesai supaya Kafah dapat '+esc(hp)+'. Sekarang sudah <b>'+n+' SPPG</b> selesai.</p>')+'</div>'}
 function gajiForm(){var g=gaji||{};
- modal("Atur Gajian Kafah",fld("g-hp","HP yang didapat",g.hp||"iPhone 15 / 15 Pro","Contoh: iPhone 15 Pro")+row(fld("g-t","Target SPPG selesai *",g.target||"","Misal 20",'inputmode="numeric"'),fld("g-m","Dihitung mulai (opsional)",g.mulai||"","",'type="date"'))+'<small class="hn">Kosongkan tanggal kalau semua SPPG yang sudah selesai ikut dihitung.</small>',function(){
+ modal("Atur Gajian Kafah",row(fld("g-hp","HP yang didapat",g.hp||"iPhone 15 / 15 Pro","Contoh: iPhone 15 Pro"),fld("g-h","Harga HP (Rp) (opsional)",g.harga?(+g.harga).toLocaleString("id-ID"):"","Misal 12.999.000",'inputmode="numeric" data-fmt="1"'))+row(fld("g-t","Target SPPG selesai *",g.target||"","Misal 20",'inputmode="numeric"'),fld("g-m","Dihitung mulai (opsional)",g.mulai||"","",'type="date"'))+'<small class="hn">Kosongkan tanggal kalau semua SPPG yang sudah selesai ikut dihitung.</small>',function(){
   var t=parseInt($("g-t").value,10);if(!t||t<1){er("g-t","Isi jumlah SPPG");return false}
-  gaji={hp:$("g-hp").value.trim()||"iPhone 15 / 15 Pro",target:t,mulai:$("g-m").value||""};addLog("Mengatur target gajian Kafah: "+t+" SPPG");toast("Target gajian disimpan");refresh()},"Simpan")}
+  gaji={hp:$("g-hp").value.trim()||"iPhone 15 / 15 Pro",harga:num("g-h"),target:t,mulai:$("g-m").value||""};addLog("Mengatur target gajian Kafah: "+t+" SPPG");toast("Target gajian disimpan");refresh()},"Simpan")}
 function aiCard(){if(!ai||!ai.isi)return "";
  var t=esc(ai.isi).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
  return '<div class="cd aic"><div class="aih"><h2>\u{1F916} Laporan Asisten</h2><small>'+(ai.waktu?ago(ai.waktu):"")+'</small></div>'+(ai.judul?'<p class="ait">'+esc(ai.judul)+'</p>':"")+'<div class="aib">'+t+'</div></div>'}

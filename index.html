@@ -278,6 +278,8 @@ body{background-color:#f4fbf7;background-image:linear-gradient(rgba(15,157,110,.
 mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
 .kha{white-space:nowrap;font-feature-settings:"tnum"}.khb{display:flex;gap:6px}.li small+small{margin-top:1px}
 @media(max-width:600px){#khi .li{flex-wrap:wrap}#khi .khb{width:100%;justify-content:flex-end}}
+.bpdfw{position:fixed;left:-10000px;top:0;width:210mm;background:#fff;z-index:-1}.bpdfw .bdoc{width:210mm!important;max-width:none!important;min-height:0!important;padding:14mm 16mm 12mm!important;box-shadow:none!important;font-size:11pt!important;line-height:1.4!important;margin:0!important}
+@media(max-width:600px){.bbar{flex-wrap:wrap}.bbar span{flex-basis:100%;order:-1}}
 </style>
 </head>
 <body>
@@ -447,7 +449,7 @@ function bastBlank(){var L=function(w){return '<span class="bln" style="min-widt
  '<p>Dengan ditandatanganinya Berita Acara ini, pekerjaan dinyatakan selesai. Berita Acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>'+
  '<div class="bsig"><div><div>PIHAK PERTAMA<br>Teknisi Lapangan</div><div class="bsp"></div><span class="bln" style="min-width:55mm"></span><small>Nama Lengkap &amp; TTD</small></div><div><div>PIHAK KEDUA<br>Kepala SPPG</div><div class="bsp"></div><span class="bln" style="min-width:55mm"></span><small>TTD &amp; Stempel Resmi</small></div></div></div>';
  var o=$("bov");if(!o){o=document.createElement("div");o.id="bov";document.body.appendChild(o)}
- o.innerHTML='<div class="bbar noprint"><button class="btn ol sm" data-act="bclose" type="button">\u2190 Kembali</button><span>Template BAST (kosong, isi manual)</span><button class="btn gold sm" data-act="print" type="button">\u{1F5A8}\uFE0F Cetak / PDF</button></div><div class="bwrap">'+h+'</div>';
+ o.dataset.fn="Template BAST";o.innerHTML='<div class="bbar noprint"><button class="btn ol sm" data-act="bclose" type="button">\u2190 Kembali</button><span>Template BAST (kosong, isi manual)</span><button class="btn ol sm" data-act="print" type="button">\u{1F5A8}\uFE0F Cetak</button><button class="btn gold sm" data-act="bpdf" type="button">\u{1F4E4} Kirim PDF</button></div><div class="bwrap">'+h+'</div>';
  o.classList.add("open");document.body.classList.add("bastmode");o.scrollTop=0}
 function bastDoc(id){var d=get(id),b=d.bast;if(!b)return bastForm(id);
  var r=function(l,v){return '<tr><td>'+l+'</td><td>:</td><td><b>'+esc(v||"-")+'</b></td></tr>'};
@@ -460,8 +462,24 @@ function bastDoc(id){var d=get(id),b=d.bast;if(!b)return bastForm(id);
  '<p>Dengan ditandatanganinya Berita Acara ini, pekerjaan dinyatakan <b>'+(b.cek&&b.cek.slice(0,BP.length).every(Boolean)?"SELESAI":"SELESAI DENGAN CATATAN")+'</b>. Berita Acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>'+
  '<div class="bsig"><div><div>PIHAK PERTAMA<br>Teknisi Lapangan</div><div class="bsp">'+(b.ttd?'<img src="'+esc(b.ttd)+'" alt="">':'')+'</div><b>'+esc(b.tek)+'</b><small>Nama Lengkap &amp; TTD</small></div><div><div>PIHAK KEDUA<br>Kepala SPPG</div><div class="bsp"></div><b>'+esc(d.kepala)+'</b><small>TTD &amp; Stempel Resmi</small></div></div></div>';
  var o=$("bov");if(!o){o=document.createElement("div");o.id="bov";document.body.appendChild(o)}
- o.innerHTML='<div class="bbar noprint"><button class="btn ol sm" data-act="bclose" type="button">\u2190 Kembali</button><span>BAST \u00b7 '+esc(d.nama)+'</span><button class="btn ol sm" data-act="bedit" data-id="'+id+'" data-bast="1" type="button">Edit</button><button class="btn gold sm" data-act="print" type="button">\u{1F5A8}\uFE0F Cetak / PDF</button></div><div class="bwrap">'+h+'</div>';
+ o.dataset.fn="BAST "+d.nama;o.innerHTML='<div class="bbar noprint"><button class="btn ol sm" data-act="bclose" type="button">\u2190 Kembali</button><span>BAST \u00b7 '+esc(d.nama)+'</span><button class="btn ol sm" data-act="bedit" data-id="'+id+'" data-bast="1" type="button">Edit</button><button class="btn ol sm" data-act="print" type="button">\u{1F5A8}\uFE0F Cetak</button><button class="btn gold sm" data-act="bpdf" type="button">\u{1F4E4} Kirim PDF</button></div><div class="bwrap">'+h+'</div>';
  o.classList.add("open");document.body.classList.add("bastmode");o.scrollTop=0}
+function loadJs(u){return new Promise(function(ok,no){var x=document.querySelector('script[src="'+u+'"]');if(x&&x.dataset.ok)return ok();var sc=document.createElement("script");sc.src=u;sc.onload=function(){sc.dataset.ok=1;ok()};sc.onerror=no;document.head.appendChild(sc)})}
+var pdfBusy=false;
+function bastPdf(){var src=$("bdoc"),o=$("bov");if(!src||pdfBusy)return;pdfBusy=true;
+ var fn=((o&&o.dataset.fn)||"BAST").replace(/[^\w\s.-]+/g," ").replace(/\s+/g," ").trim().slice(0,80)+".pdf";
+ var btn=o.querySelector('[data-act="bpdf"]'),lbl=btn?btn.innerHTML:"";if(btn){btn.disabled=true;btn.innerHTML="\u23F3 Membuat PDF\u2026"}
+ var box=document.createElement("div");box.className="bpdfw";var cl=src.cloneNode(true);cl.removeAttribute("id");box.appendChild(cl);document.body.appendChild(box);
+ var done=function(){pdfBusy=false;box.remove();if(btn){btn.disabled=false;btn.innerHTML=lbl}};
+ var imgs=[].slice.call(cl.querySelectorAll("img")).map(function(im){if(/^data:/.test(im.src))return Promise.resolve();return fetch(im.src).then(function(r){return r.blob()}).then(function(bl){return new Promise(function(ok){var fr=new FileReader();fr.onload=function(){im.src=fr.result;ok()};fr.readAsDataURL(bl)})}).catch(function(){})});
+ Promise.all([loadJs("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"),loadJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")].concat(imgs)).then(function(){
+  return Promise.all([].slice.call(cl.querySelectorAll("img")).map(function(im){return im.complete?0:new Promise(function(ok){im.onload=im.onerror=ok})}))}).then(function(){
+  return html2canvas(cl,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false})}).then(function(cv){
+  var pdf=new jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"}),W=210,H=cv.height*W/cv.width,w=W,x=0;if(H>297){w=W*297/H;H=297;x=(210-w)/2}
+  pdf.addImage(cv.toDataURL("image/jpeg",.92),"JPEG",x,0,w,H);var blob=pdf.output("blob"),file=new File([blob],fn,{type:"application/pdf"});done();
+  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:fn.replace(/\.pdf$/,""),text:fn.replace(/\.pdf$/,"")}).catch(function(e){if(e&&e.name!=="AbortError"){pdf.save(fn);toast("PDF diunduh. Kirim lewat WhatsApp dari folder Download.")}});
+  else{pdf.save(fn);toast("PDF diunduh. Kirim lewat WhatsApp dari folder Download.")}
+ }).catch(function(e){done();toast("Gagal membuat PDF, cek internet lalu coba lagi")})}
 // ---- Peta ----
 var KALSEL=[-3.32,114.9],gmap=null;
 function loadLeaflet(cb){if(window.L)return cb();if(!document.getElementById("lfcss")){var l=document.createElement("link");l.id="lfcss";l.rel="stylesheet";l.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(l)}
@@ -871,6 +889,7 @@ document.addEventListener("click",function(e){
  else if(a==="fdel"){d=get(id);var fi=d.files.filter(function(x){return x.id==b.dataset.f})[0];d.files=d.files.filter(function(x){return x!==fi});addLog("Menghapus "+fi.name+" dari "+d.nama);refresh();if(fi.path)storage.ref(fi.path).delete().catch(function(){});toast("File dihapus")}
  else if(a==="xls"){var t=$("rtb").outerHTML;download("laporan-sppg-"+ymd(new Date())+".xls","application/vnd.ms-excel",'<html><head><meta charset="utf-8"></head><body>'+t+'</body></html>');toast("Laporan Excel diunduh")}
  else if(a==="print")print();
+ else if(a==="bpdf")bastPdf();
  else if(a==="rw"){rw+=+b.dataset.d;refresh2()}
  else if(a==="clog"){log=[];refresh();toast("Riwayat dihapus")}
  else if(a==="backup"){download("cadangan-sppg-"+ymd(new Date())+".json","application/json",JSON.stringify(data,null,1));toast("Cadangan diunduh")}

@@ -280,23 +280,24 @@ mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
 @media(max-width:600px){#khi .li{flex-wrap:wrap}#khi .khb{width:100%;justify-content:flex-end}}
 .bpdfw{position:fixed;left:-10000px;top:0;width:210mm;background:#fff;z-index:-1}.bpdfw .bdoc{width:210mm!important;max-width:none!important;min-height:0!important;padding:14mm 16mm 12mm!important;box-shadow:none!important;font-size:11pt!important;line-height:1.4!important;margin:0!important}
 @media(max-width:600px){.bbar{flex-wrap:wrap}.bbar span{flex-basis:100%;order:-1}}
-/* ---- Menu kaca (gaya Liquid Glass): samping di komputer, bar bawah di HP ---- */
-.app::before{content:"";position:fixed;left:10px;top:10px;bottom:10px;width:calc(var(--sw) - 10px);border-radius:28px;z-index:-1;pointer-events:none;background:radial-gradient(circle at 20px 22%,rgba(52,199,138,.5) 0 90px,transparent 92px),radial-gradient(circle at 215px 50%,rgba(245,200,76,.42) 0 62px,transparent 64px),radial-gradient(circle at 60px 82%,rgba(96,190,226,.4) 0 105px,transparent 107px)}
-.side{top:10px;margin:10px 0 10px 10px;height:calc(100vh - 20px);padding:12px 10px;border:0;border-radius:28px;background:rgba(255,255,255,.36);-webkit-backdrop-filter:blur(9px) saturate(180%);backdrop-filter:blur(9px) saturate(180%);box-shadow:0 10px 30px rgba(6,64,47,.16),inset 0 0 0 1px rgba(255,255,255,.4),inset 1.5px 1.5px 1px rgba(255,255,255,.95),inset -1px -1px 1px rgba(255,255,255,.6)}
+/* ---- Menu kaca gelap (gaya Liquid Glass): samping di komputer, bar bawah di HP ---- */
+.app::before{content:"";position:fixed;left:10px;top:10px;bottom:10px;width:calc(var(--sw) - 10px);border-radius:30px;z-index:-1;pointer-events:none;background:radial-gradient(circle at 10px 12%,#12805a 0 80px,transparent 82px),radial-gradient(circle at 78% 33%,#a8700f 0 52px,transparent 54px),linear-gradient(transparent 46%,#17608a 46% 50%,transparent 50% 52.5%,#17608a 52.5% 56.5%,transparent 56.5%),radial-gradient(circle at 15px 76%,#12805a 0 95px,transparent 97px),radial-gradient(circle at 100% 100%,#17608a 0 80px,transparent 82px),#06231a}
+.side{top:10px;margin:10px 0 10px 10px;height:calc(100vh - 20px);padding:12px 10px;border:0;border-radius:30px;background:rgba(8,48,34,.38);-webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);box-shadow:0 10px 30px rgba(0,30,20,.3),inset 0 0 0 1px rgba(255,255,255,.28),inset 1.5px 1.5px 1px rgba(255,255,255,.6),inset -1.5px -1.5px 1px rgba(255,255,255,.42),inset 0 0 14px rgba(255,255,255,.1)}
 .app.col{--sw:80px}
-.side .nav{color:#23463a;border-radius:18px}.side .nav:hover{background:rgba(255,255,255,.4)}
-.side .nav.on,.side .nav.on:hover{background:none;color:var(--navy)}.side .nav.on::before{display:none}
+.side .brand{color:#fff}.side .brand small{color:#c9e6d8}
+.side .nav{color:#effff6;border-radius:22px}.side .nav:hover{background:rgba(255,255,255,.1);color:#fff}
+.side .nav.on,.side .nav.on:hover{background:none;color:#fff}.side .nav.on::before{display:none}
 .nav>svg,.nav>.lbl,.bi>svg{position:relative;z-index:1}
-.lensa{position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.72);box-shadow:0 3px 10px rgba(6,64,47,.16),inset 1px 1px 1px #fff,inset -1px -1px 1px rgba(255,255,255,.6);pointer-events:none}
+.lensa{position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.2);box-shadow:0 3px 10px rgba(0,30,20,.3),inset 0 0 0 1px rgba(255,255,255,.22),inset 1px 1px 1px rgba(255,255,255,.75),inset -1px -1px 1px rgba(255,255,255,.45);pointer-events:none}
 @media(max-width:900px){
  .app::before{display:none}
- .bnav{background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(9px) saturate(180%);backdrop-filter:blur(9px) saturate(180%);border:0;box-shadow:0 10px 30px rgba(6,64,47,.22),inset 0 0 0 1px rgba(255,255,255,.45),inset 1.5px 1.5px 1px rgba(255,255,255,.95),inset -1px -1px 1px rgba(255,255,255,.6)}
- .bnav a,.bnav button{color:#23463a}
- .bnav .bi{position:relative}
- .bnav a:not(.mid).on .bi,.bnav button.on .bi{background:none;color:var(--navy2);box-shadow:none;transform:none}
- .bnav .lensa{background:rgba(255,255,255,.88)}
+ .bnav{border:0;border-radius:32px;background:radial-gradient(90px 60px at 24% 100%,rgba(18,128,90,.6),transparent),radial-gradient(90px 60px at 78% 0,rgba(23,96,138,.65),transparent),rgba(3,42,29,.84);-webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);box-shadow:0 10px 30px rgba(0,30,20,.35),inset 0 0 0 1px rgba(255,255,255,.28),inset 1.5px 1.5px 1px rgba(255,255,255,.6),inset -1.5px -1.5px 1px rgba(255,255,255,.42),inset 0 0 14px rgba(255,255,255,.1)}
+ .bnav a,.bnav button,.bnav .on,.bnav a.mid span{color:#effff6!important}
+ .bnav .bi{position:relative;height:36px;border-radius:18px}
+ .bnav a:not(.mid).on .bi,.bnav button.on .bi{background:none;color:#fff;box-shadow:none;transform:none}
+ .bnav a.mid .bi{border-color:#d9f3e6}
 }
-@media(prefers-reduced-transparency:reduce){.side,.bnav{background:rgba(255,255,255,.97)}}
+@media(prefers-reduced-transparency:reduce){.side,.bnav{background:#06231a}}
 @media print{.app::before,.bnav{display:none!important}}
 </style>
 </head>

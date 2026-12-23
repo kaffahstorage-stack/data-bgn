@@ -173,6 +173,10 @@ async function main() {
     const d = (await ref.get()).data();
     if (d && !d.terkirim && d.waktu && Date.now() - d.waktu < 6 * 36e5) pesan = [{ tag: "ai-" + (d.sesi || "laporan"), title: String(d.judul || "Laporan Asisten"), body: String(d.ringkas || "Ketuk untuk membaca laporan"), url: "./index.html#dashboard" }];
     if (pesan.length) await ref.update({ terkirim: true });
+  } else if (mode === "target") {
+    // kirim ulang manual: hanya target yang memang sudah tercapai
+    const isi = (await admin.firestore().doc("tim/sppg-data").get()).data() || {};
+    pesan = targetTercapai(isi).map(({ k, ...p }) => p);
   } else if (mode === "tes") {
     pesan = [{ tag: "tes", title: "Tes notifikasi", body: "Kalau ini muncul, notifikasimu sudah jalan", url: "./index.html" }];
   } else {

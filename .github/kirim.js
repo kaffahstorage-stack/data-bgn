@@ -11,6 +11,20 @@ function daftar(arr) {
   return arr.length > 3 ? `${nama}, +${arr.length - 3} lainnya` : nama;
 }
 
+// target yang sudah tercapai: HP (Gajian Kafah) dan semua tagihan lunas
+function targetTercapai(doc) {
+  const all = doc.data || [], g = doc.gaji || {}, t = Number(g.target) || 0, hasil = [];
+  const wita = ms => new Date(Number(ms) + 8 * 36e5).toISOString().slice(0, 10);
+  if (t) {
+    const n = all.filter(d => d.status === "selesai" && (!g.mulai || (d.doneAt && wita(d.doneAt) >= g.mulai))).length;
+    if (n >= t) hasil.push({ k: `hp:${t}:${g.mulai || ""}`, tag: "target-hp", title: "🏆 Target tercapai!", body: `${n} dari ${t} SPPG selesai. Saatnya ambil ${g.hp || "iPhone 15 / 15 Pro"} 📱`, url: "./index.html#dashboard" });
+  }
+  const bayar = d => (d.bayar || []).reduce((a, b) => a + (Number(b.amt) || 0), 0);
+  if (all.length && all.every(d => Number(d.harga) > 0 && bayar(d) >= Number(d.harga)))
+    hasil.push({ k: `lunas:${all.length}`, tag: "target-lunas", title: "🏆 Semua tagihan lunas!", body: `Pembayaran dari ${all.length} SPPG sudah diterima penuh 💰`, url: "./index.html#keuangan" });
+  return hasil;
+}
+
 function susun(data, mode, now) {
   const hariIni = tanggal(now), besok = tanggal(now + HARI);
   const belum = data.filter(d => d.status !== "selesai");
@@ -128,16 +142,21 @@ async function main() {
   const ekstra = [];
   if (mode === "ai") {
     // perayaan: SPPG yang baru berubah jadi "selesai" sejak pengecekan terakhir
-    const all = ((await admin.firestore().doc("tim/sppg-data").get()).data() || {}).data || [];
+    const isi = (await admin.firestore().doc("tim/sppg-data").get()).data() || {};
+    const all = isi.data || [];
     const done = all.filter(d => d.status === "selesai").map(d => String(d.id));
-    const lama = ((await devRef.get()).data() || {}).selesaiIds;
+    const catatan = (await devRef.get()).data() || {};
+    const lama = catatan.selesaiIds;
     if (Array.isArray(lama)) {
       const baru = all.filter(d => d.status === "selesai" && !lama.includes(String(d.id)));
       const sisa = all.length - done.length;
       const ekor = sisa ? `Tinggal ${sisa} lagi, ayo!` : "Semua SPPG sudah selesai! 🏆";
       for (const d of baru) ekstra.push({ tag: "raya", title: `🎉 ${d.nama} selesai!`, body: ekor, url: "./index.html#sppg" });
     }
-    await devRef.set({ selesaiIds: done }, { merge: true });
+    // target: kirim sekali saat tercapai
+    const capai = targetTercapai(isi), sudah = catatan.targetIds || [];
+    for (const { k, ...p } of capai) if (!sudah.includes(k)) ekstra.push(p);
+    await devRef.set({ selesaiIds: done, targetIds: capai.map(x => x.k) }, { merge: true });
 
     // rapor mingguan baru dari asisten
     const rpRef = admin.firestore().doc("tim/rapor-mingguan");
@@ -181,5 +200,5 @@ async function main() {
   if (gagal) process.exit(1);
 }
 
-module.exports = { susun };
+module.exports = { susun, targetTercapai };
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });

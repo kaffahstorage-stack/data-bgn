@@ -348,6 +348,13 @@ mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
 .sc{animation-duration:.2s!important;animation-delay:0s!important}
 @media(max-width:900px){.sc{content-visibility:auto;contain-intrinsic-size:auto 390px}}
 @media print{.sc{content-visibility:visible}}
+/* ---- Perayaan target ---- */
+.gjc .gr small{color:#cfeedd!important;opacity:1!important}.gjc.ok .gr small{color:#4a3605!important}@media(max-width:520px){.gjm>div{padding-inline:8px!important}.gjm b{font-size:12px!important;letter-spacing:-.02em;overflow:visible!important;text-overflow:clip!important}}
+.pst{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;background:rgba(3,32,23,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:pgc .25s ease-out}
+.psk{width:100%;max-width:380px;max-height:92vh;overflow:auto;display:grid;gap:12px;padding:28px 22px 22px;border-radius:32px;text-align:center;color:#fff;background:radial-gradient(260px 180px at 50% 0,rgba(245,200,76,.42),transparent),linear-gradient(165deg,#0f6b4e,#06291d);box-shadow:0 30px 70px rgba(0,20,14,.6),inset 0 0 0 1px rgba(255,255,255,.22),inset 2px 2px 1px rgba(255,255,255,.5),inset -1.5px -1.5px 1px rgba(255,255,255,.3);animation:mcep .5s cubic-bezier(.3,1.6,.5,1)}
+.psi{font-size:68px;line-height:1}.psk h2{margin:0;font:800 28px/1.1 var(--disp);color:#ffe08a}
+.psr{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.12);box-shadow:var(--kaca)}.psr>span{font-size:26px}.psr b{display:block;font-size:16px;overflow-wrap:anywhere}.psr small{color:#d5efe2;font-size:13px}
+.psk .btn{justify-content:center;min-height:48px;font-size:15px}
 </style>
 </head>
 <body>
@@ -766,10 +773,26 @@ function konfeti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)ret
  P.forEach(function(p,i){if(i%2)p.vx=-Math.abs(p.vx);else p.vx=Math.abs(p.vx)});
  (function f(t){var e=t-t0;x.clearRect(0,0,W,H);P.forEach(function(p){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-e/3200);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
   if(e<3300)requestAnimationFrame(f);else c.remove()})(t0)}
-function notifs(){raya();var n=[],t=ymd(new Date()),tm=ymd(new Date(Date.now()+864e5*3)),now=Date.now();
+// ---- Target: HP (Gajian Kafah) dan semua tagihan lunas ----
+function targets(){var a=[],g=gaji||{},t=+g.target||0,hp=g.hp||"iPhone 15 / 15 Pro",s=S();
+ if(t){var n=data.filter(function(d){return d.status==="selesai"&&(!g.mulai||(d.doneAt&&ymd(new Date(d.doneAt))>=g.mulai))}).length;
+  a.push({k:"hp:"+t+":"+(g.mulai||""),ok:n>=t,sisa:t-n,ic:"\u{1F4F1}",hadiah:hp,ket:n+" dari "+t+" SPPG sudah selesai",dekat:"Tinggal "+(t-n)+" SPPG lagi menuju "+hp,h:"dashboard"})}
+ if(data.length)a.push({k:"lunas:"+data.length,ok:data.every(function(d){return +d.harga>0&&paid(d)>=+d.harga}),sisa:data.filter(function(d){return paid(d)<+d.harga||!+d.harga}).length,ic:"\u{1F4B0}",hadiah:"Semua tagihan lunas",ket:rp(s.terima)+" sudah diterima dari "+data.length+" SPPG",dekat:"Tinggal sedikit lagi semua tagihan lunas",h:"keuangan"});
+ return a}
+function cekTarget(){if(!ready)return;var ok=targets().filter(function(x){return x.ok}),lama=ld("sppg-target",[]),baru=ok.filter(function(x){return lama.indexOf(x.k)<0});
+ try{localStorage.setItem("sppg-target",JSON.stringify(ok.map(function(x){return x.k})))}catch(e){}
+ if(baru.length)pesta(baru)}
+function pesta(a){var o=document.querySelector(".pst");if(o)o.remove();o=document.createElement("div");o.className="pst noprint";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Target tercapai");
+ var tx="\u{1F389} Target tercapai!\n"+a.map(function(x){return x.ic+" "+x.hadiah+" ("+x.ket+")"}).join("\n");
+ o.innerHTML='<div class="psk"><div class="psi">\u{1F3C6}</div><h2>Target tercapai!</h2>'+a.map(function(x){return '<div class="psr"><span>'+x.ic+'</span><div><b>'+esc(x.hadiah)+'</b><small>'+esc(x.ket)+'</small></div></div>'}).join("")+'<button class="btn gold" type="button">Mantap!</button><a class="btn ol" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(tx)+'">Bagikan ke WhatsApp</a></div>';
+ document.body.appendChild(o);var tutup=function(){o.remove();document.removeEventListener("keydown",esk)},esk=function(e){if(e.key==="Escape")tutup()};
+ o.addEventListener("click",function(e){if(e.target===o||e.target.closest("button"))tutup()});document.addEventListener("keydown",esk);o.querySelector("button").focus({preventScroll:true});
+ konfeti();setTimeout(function(){if(o.isConnected)konfeti()},1400);try{if(navigator.vibrate)navigator.vibrate([80,60,80,60,200])}catch(e){}}
+function notifs(){raya();cekTarget();var n=[],t=ymd(new Date()),tm=ymd(new Date(Date.now()+864e5*3)),now=Date.now();
  // [kunci, ikon, warna, judul, keterangan, halaman]
  if(ai&&ai.judul&&now-(ai.waktu||0)<864e5)n.push(["ai"+ai.waktu,"\u{1F916}","#0f9d6e",ai.judul,(ai.ringkas||"")+" · "+ago(ai.waktu),"dashboard"]);
  if(rapor[0]&&now-(rapor[0].dibuat||0)<3*864e5)n.push(["rp"+rapor[0].dibuat,"\u{1F4CA}","#0a7a56","Rapor mingguan siap",rapor[0].judul||"","rapor"]);
+ targets().forEach(function(x){if(x.ok)n.push(["tg"+x.k,"\u{1F3C6}","#b8860b","Target tercapai: "+x.hadiah,x.ket,x.h]);else if(x.sisa<=2)n.push(["td"+x.k+x.sisa,"\u{1F3AF}","#b8860b",x.dekat,x.ket,x.h])});
  data.filter(function(d){return d.jadwal&&d.jadwal>=t&&d.jadwal<=tm&&d.status!=="selesai"}).sort(function(a,b){return a.jadwal<b.jadwal?-1:1}).forEach(function(d){n.push(["j"+d.id+d.jadwal,"\u{1F4C5}","#2563eb",(d.jadwal===t?"Hari ini: ":"Jadwal "+dt(d.jadwal+"T00:00")+": ")+d.nama,"Pemasangan dijadwalkan","jadwal"])});
  var lw=data.filter(function(d){return d.jadwal&&d.jadwal<t&&d.status!=="selesai"});if(lw.length)n.push(["lw"+lw.length+t,"⏰","#d14343",lw.length+" jadwal terlewat",lw.map(function(d){return d.nama}).slice(0,3).join(", "),"jadwal"]);
  var nb=data.filter(function(d){return d.status==="selesai"&&pst(d).k==="belum"});if(nb.length)n.push(["nb"+nb.map(function(d){return d.id}).join(),"\u{1F534}","#d14343",nb.length+" SPPG selesai tapi belum dibayar","Total "+rp(nb.reduce(function(a,d){return a+d.harga},0))+" · "+nb.map(function(d){return d.nama}).slice(0,2).join(", ")+(nb.length>2?", …":""),"keuangan"]);

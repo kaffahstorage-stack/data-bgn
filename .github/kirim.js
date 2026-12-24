@@ -17,7 +17,7 @@ function targetTercapai(doc) {
   const wita = ms => new Date(Number(ms) + 8 * 36e5).toISOString().slice(0, 10);
   if (t) {
     const n = all.filter(d => d.status === "selesai" && (!g.mulai || (d.doneAt && wita(d.doneAt) >= g.mulai))).length;
-    if (n >= t) hasil.push({ k: `hp:${t}:${g.mulai || ""}`, tag: "target-hp", title: "🏆 Target tercapai!", body: `${n} dari ${t} SPPG selesai. Saatnya ambil ${g.hp || "iPhone 15 / 15 Pro"} 📱`, url: "./index.html#dashboard" });
+    if (n >= t) hasil.push({ k: `hp:${t}:${g.mulai || ""}`, tag: "target-hp", title: `📱 ${g.hp || "iPhone 15 / 15 Pro"}`, body: `🏆 Target tercapai! ${n} dari ${t} SPPG sudah selesai. Saatnya ambil HP-nya 🎉`, url: "./index.html#dashboard" });
   }
   const bayar = d => (d.bayar || []).reduce((a, b) => a + (Number(b.amt) || 0), 0);
   if (all.length && all.every(d => Number(d.harga) > 0 && bayar(d) >= Number(d.harga)))

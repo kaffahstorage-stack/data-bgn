@@ -383,6 +383,16 @@ mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
 }
 @media(prefers-reduced-transparency:reduce){.side,.bnav,.mcep{background:#f3fcf7}}
 @media print{.side,.bnav{display:none!important}}
+/* ---- Tahan & geser di bar komputer ---- */
+@media(min-width:901px){
+ .side{overflow:visible;touch-action:none;transition:padding .35s var(--ease),transform .4s cubic-bezier(.3,1.6,.5,1)}
+ .side.tahan{transform:scale(1.02);cursor:grabbing}.side.tahan .nav{cursor:grabbing}
+ .side.tahan .lensa{opacity:0}
+ .side .nav>svg{transition:transform .4s cubic-bezier(.3,1.9,.5,1)}.side.tahan .dek>svg{transform:scale(1.18)}
+ .side.tahan .nav:hover{background:none}
+ .side .lensa2{height:calc(100% + 6px);width:84px;margin:0;transform:translate(-50%,-50%);border-radius:34px;opacity:0;background:rgba(255,255,255,.14);transition:opacity .2s,width .25s var(--ease);box-shadow:0 10px 24px rgba(0,50,32,.28),inset 0 0 0 1px rgba(255,255,255,.8),inset 2px 2px 2px #fff,inset -2px -2px 2px rgba(255,255,255,.8),inset 0 0 12px rgba(20,140,95,.18)}
+ .side.tahan .lensa2{opacity:1}
+}
 </style>
 </head>
 <body>
@@ -1075,43 +1085,44 @@ function menuCepat(t){tutupCepat();var k=CEPAT[kunciMenu(t)];if(!k)return false;
   else{if(cur!==v){history.pushState(null,"","#"+v);render()}var f=$("view").querySelector("input[type=search]");if(f){f.focus({preventScroll:true});f.scrollIntoView({block:"center"})}}});
  return true}
 (function(){
- var n=$("bnav"),st=null,tolak=0,lewat=false;
+ var aktif=false;
  function getar(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
- function item(){return [].slice.call(n.querySelectorAll(":scope>a,:scope>button"))}
  function tengah(t){var r=t.getBoundingClientRect();return r.left+r.width/2}
- function geser(x){var it=item(),a=tengah(it[0]),z=tengah(it[it.length-1]),d=it[0],r=n.getBoundingClientRect();x=Math.max(a,Math.min(z,x));
-  it.forEach(function(t){if(Math.abs(tengah(t)-x)<Math.abs(tengah(d)-x))d=t});
-  if(d!==st.dek){if(st.dek){st.dek.classList.remove("dek");getar(6)}d.classList.add("dek");st.dek=d}
-  st.l.style.left=(x-r.left)/(r.width/n.offsetWidth)+"px"}
- function angkat(){clearTimeout(st.t1);st.naik=true;n.classList.remove("kecil");n.classList.add("tahan");
-  st.l=document.createElement("i");st.l.className="lensa2";n.appendChild(st.l);geser(st.x);getar(12);
-  try{n.setPointerCapture(st.id)}catch(e){}
-  st.t2=setTimeout(function(){if(st&&!st.jauh&&menuCepat(st.dek)){st.menu=true;getar(18)}},350)}
- function selesai(pilih){if(!st)return;var s=st;st=null;clearTimeout(s.t1);clearTimeout(s.t2);if(!s.naik)return;tolak=Date.now()+400;
-  if(pilih&&!s.menu&&s.dek){var b=s.l.getBoundingClientRect(),q=s.dek.querySelector(".bi").getBoundingClientRect();
-   lensaPos.bnav={left:b.left+b.width/2-q.width/2,top:q.top,width:1};lewat=true;s.dek.click();lewat=false}
-  n.classList.remove("tahan");if(s.dek)s.dek.classList.remove("dek");s.l.remove()}
- n.addEventListener("pointerdown",function(e){if(st||e.button||!e.isPrimary)return;var t=e.target.closest("a,button");if(!t)return;
-  st={id:e.pointerId,x:e.clientX,x0:e.clientX,y0:e.clientY};st.t1=setTimeout(function(){if(st)angkat()},260)});
- n.addEventListener("pointermove",function(e){if(!st||e.pointerId!==st.id)return;st.x=e.clientX;var dx=Math.abs(e.clientX-st.x0);
-  if(!st.naik){if(dx>12)angkat();else return}
-  if(dx>12&&!st.jauh){st.jauh=true;st.menu=false;clearTimeout(st.t2);tutupCepat()}
-  if(st.jauh)geser(e.clientX)});
- n.addEventListener("pointerup",function(){selesai(true)});n.addEventListener("pointercancel",function(){selesai(false)});
- n.addEventListener("click",function(e){if(!lewat&&Date.now()<tolak){e.preventDefault();e.stopPropagation()}},true);
- n.addEventListener("contextmenu",function(e){e.preventDefault()});n.addEventListener("dragstart",function(e){e.preventDefault()});
- // sidebar komputer: tahan atau klik kanan
- var s=$("nav"),ts,ks=0;
- s.addEventListener("pointerdown",function(e){var t=e.target.closest(".nav");clearTimeout(ts);if(!t||e.button)return;ts=setTimeout(function(){if(menuCepat(t))ks=Date.now()+100000},450)});
- addEventListener("pointerup",function(){clearTimeout(ts);if(ks)ks=Date.now()+300});
- s.addEventListener("click",function(e){if(Date.now()<ks){e.preventDefault();e.stopPropagation()}ks=0},true);
- s.addEventListener("dragstart",function(e){e.preventDefault()});
- s.addEventListener("contextmenu",function(e){var t=e.target.closest(".nav");if(t&&menuCepat(t))e.preventDefault()});
+ // n: bar, pilih: tombol di dalamnya, kunci: nama posisi lensa, pc: bar komputer
+ function pasang(n,pilih,kunci,pc){
+  var st=null,tolak=0,lewat=false;
+  function item(){return [].slice.call(n.querySelectorAll(pilih))}
+  function geser(x){var it=item(),a=tengah(it[0]),z=tengah(it[it.length-1]),d=it[0],r=n.getBoundingClientRect();x=Math.max(a,Math.min(z,x));
+   it.forEach(function(t){if(Math.abs(tengah(t)-x)<Math.abs(tengah(d)-x))d=t});
+   if(d!==st.dek){if(st.dek){st.dek.classList.remove("dek");getar(6)}d.classList.add("dek");st.dek=d;if(pc)st.l.style.width=d.offsetWidth+14+"px"}
+   st.l.style.left=(x-r.left)/(r.width/n.offsetWidth)+"px"}
+  function angkat(){clearTimeout(st.t1);st.naik=aktif=true;if(!pc)n.classList.remove("kecil");n.classList.add("tahan");
+   st.l=document.createElement("i");st.l.className="lensa2";n.appendChild(st.l);geser(st.x);getar(12);
+   try{n.setPointerCapture(st.id)}catch(e){}
+   st.t2=setTimeout(function(){if(st&&!st.jauh&&menuCepat(st.dek)){st.menu=true;getar(18)}},350)}
+  function selesai(ok){if(!st)return;var s=st;st=null;aktif=false;clearTimeout(s.t1);clearTimeout(s.t2);if(!s.naik)return;tolak=Date.now()+400;
+   if(ok&&!s.menu&&s.dek){var b=s.l.getBoundingClientRect(),q=(s.dek.querySelector(".bi")||s.dek).getBoundingClientRect();
+    lensaPos[kunci]={left:b.left+b.width/2-q.width/2,top:q.top,width:1};lewat=true;s.dek.click();lewat=false}
+   n.classList.remove("tahan");if(s.dek)s.dek.classList.remove("dek");s.l.remove()}
+  n.addEventListener("pointerdown",function(e){if(st||e.button||!e.isPrimary)return;if(!e.target.closest(pc?".nav":"a,button"))return;
+   st={id:e.pointerId,x:e.clientX,x0:e.clientX};st.t1=setTimeout(function(){if(st)angkat()},260)});
+  n.addEventListener("pointermove",function(e){if(!st||e.pointerId!==st.id)return;st.x=e.clientX;var dx=Math.abs(e.clientX-st.x0);
+   if(!st.naik){if(dx>12)angkat();else return}
+   if(dx>12&&!st.jauh){st.jauh=true;st.menu=false;clearTimeout(st.t2);tutupCepat()}
+   if(st.jauh)geser(e.clientX)});
+  n.addEventListener("pointerup",function(){selesai(true)});n.addEventListener("pointercancel",function(){selesai(false)});
+  // mouse dilepas di luar bar sebelum lensa terangkat
+  addEventListener("pointerup",function(e){if(st&&!st.naik&&e.pointerId===st.id)selesai(false)});
+  n.addEventListener("click",function(e){if(!lewat&&Date.now()<tolak){e.preventDefault();e.stopPropagation()}},true);
+  n.addEventListener("dragstart",function(e){e.preventDefault()});
+  n.addEventListener("contextmenu",function(e){if(!pc)return e.preventDefault();var t=e.target.closest(".nav");if(t&&menuCepat(t))e.preventDefault()})}
+ var n=$("bnav"),side=document.querySelector(".side");
+ pasang(n,":scope>a,:scope>button","bnav",false);pasang(side,".nav","nav",true);
  document.addEventListener("pointerdown",function(e){if(!e.target.closest(".mcep"))tutupCepat()},true);
  document.addEventListener("keydown",function(e){if(e.key==="Escape")tutupCepat()});
  document.addEventListener("touchstart",function(){},{passive:true}); // supaya efek tekan aktif di Safari
  // bar mengecil saat digulir ke bawah, kembali saat ke atas
- var y0=0;addEventListener("scroll",function(){var y=Math.max(0,scrollY);if(Math.abs(y-y0)<8&&y>60)return;if(!st){n.classList.toggle("kecil",y>y0&&y>60);document.querySelector(".side").classList.toggle("kecil",y>y0&&y>60)}if(Math.abs(y-y0)>=8)tutupCepat();y0=y},{passive:true});
+ var y0=0;addEventListener("scroll",function(){var y=Math.max(0,scrollY);if(Math.abs(y-y0)<8&&y>60)return;if(!aktif){n.classList.toggle("kecil",y>y0&&y>60);side.classList.toggle("kecil",y>y0&&y>60)}if(Math.abs(y-y0)>=8)tutupCepat();y0=y},{passive:true});
 })();
 addEventListener("hashchange",function(){render(true)});
 // ketukan menu langsung dilayani, dan gambar banner disiapkan saat HP sedang santai

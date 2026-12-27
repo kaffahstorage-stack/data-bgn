@@ -393,6 +393,12 @@ mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
  .side .lensa2{height:calc(100% + 6px);width:84px;margin:0;transform:translate(-50%,-50%);border-radius:34px;opacity:0;background:rgba(255,255,255,.14);transition:opacity .2s,width .25s var(--ease);box-shadow:0 10px 24px rgba(0,50,32,.28),inset 0 0 0 1px rgba(255,255,255,.8),inset 2px 2px 2px #fff,inset -2px -2px 2px rgba(255,255,255,.8),inset 0 0 12px rgba(20,140,95,.18)}
  .side.tahan .lensa2{opacity:1}
 }
+/* ---- Kartu target uang ---- */
+.gj2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 28px;margin-top:18px;position:relative;z-index:1}
+.gjl{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:600}.gjl em{font-style:normal;font-weight:800}
+.gjv{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:4px 0 9px}.gjv b{font:800 clamp(24px,3vw,32px)/1.1 var(--disp)}.gjv span{font-size:13.5px;opacity:.85}
+.gjc .gjm{position:relative;z-index:1}.gjc .gjm small{font-size:12px;opacity:.9}
+@media(max-width:520px){.gjc .gjm{grid-template-columns:1fr 1fr}.gjc .gjm>div:last-child{grid-column:1/-1}.gjc .gjm b{font-size:13.5px!important}}
 </style>
 </head>
 <body>
@@ -492,14 +498,18 @@ function empty(t){return '<div class="empty">'+t+'</div>'}
 function opts(sel,all){return (all?'<option value="all">'+all+'</option>':'')+data.map(function(d){return '<option value="'+d.id+'"'+(d.id==sel?' selected':'')+'>'+esc(d.nama)+(d.kepala?' \u2014 K SPPG '+esc(d.kepala):'')+'</option>'}).join("")}
 
 var P={};
-function gajiCard(){var g=gaji||{},hp=g.hp||"iPhone 15 / 15 Pro",t=+g.target||0,from=g.mulai||"",n=data.filter(function(d){return d.status==="selesai"&&(!from||(d.doneAt&&ymd(new Date(d.doneAt))>=from))}).length,pct=t?Math.min(100,n/t*100):0,sisa=Math.max(0,t-n),done=t&&n>=t,hg=+g.harga||0,per=hg&&t?hg/t:0;
- return '<div class="cd gjc'+(done?" ok":"")+'"><div class="gjt"><div class="gji">'+(done?"\u{1F389}":"\u{1F4F1}")+'</div><div class="gr"><small>Gajian Kafah</small><b>'+esc(hp)+'</b>'+(hg?'<span class="gjp">'+rp(hg)+'</span>':'')+'</div><button class="btn sm gjb" data-act="gaji" type="button">'+(t?"Atur":"Atur target")+'</button></div>'+
- (t?'<div class="gjn"><b>'+n+'</b><span>/ '+t+' SPPG selesai</span></div><div class="gjbar"><i style="width:'+pct+'%"></i></div><div class="gjf">'+(done?"\u{1F389} Target tercapai! Saatnya ambil "+esc(hp)+".":"\u{1F3AF} Tinggal <b>"+sisa+" SPPG</b> lagi")+(from?'<span>dihitung sejak '+dt(from+"T00:00")+'</span>':'')+'</div>'+(per?'<div class="gjm"><div><small>Terkumpul</small><b>'+rp(Math.min(n,t)*per)+'</b></div><div><small>Kurang</small><b>'+rp(sisa*per)+'</b></div><div><small>Per SPPG</small><b>'+rp(per)+'</b></div></div>':'')
-  :'<p class="gjf" style="margin:12px 0 0">Tentukan berapa SPPG yang harus selesai supaya Kafah dapat '+esc(hp)+'. Sekarang sudah <b>'+n+' SPPG</b> selesai.</p>')+'</div>'}
+// Target gajian: nilai proyek DAN uang yang sudah diterima sama-sama mencapai angka ini (bawaan 200 juta)
+function targetUang(){return +(gaji||{}).uang||200000000}
+function gajiCard(){var g=gaji||{},hp=g.hp||"iPhone 15 / 15 Pro",t=targetUang(),s=S(),a=Math.max(0,t-s.nilai),b=Math.max(0,t-s.terima),done=data.length&&!a&&!b,hg=+g.harga||0,rata=s.n?s.nilai/s.n:0,lagi=rata?Math.ceil(a/rata):0;
+ function baris(l,n){var p=Math.min(100,n/t*100);return '<div class="gjr"><div class="gjl"><span>'+l+'</span><em>'+(p>=100?"\u2705 100%":Math.floor(p)+"%")+'</em></div><div class="gjv"><b>'+rp(n)+'</b><span>/ '+rp(t)+'</span></div><div class="gjbar" role="progressbar" aria-label="'+l+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.floor(p)+'"><i style="width:'+p+'%"></i></div></div>'}
+ return '<div class="cd gjc'+(done?" ok":"")+'"><div class="gjt"><div class="gji">'+(done?"\u{1F389}":"\u{1F4F1}")+'</div><div class="gr"><small>Gajian Kafah</small><b>'+esc(hp)+'</b>'+(hg?'<span class="gjp">'+rp(hg)+'</span>':'')+'</div><button class="btn sm gjb" data-act="gaji" type="button">Atur</button></div>'+
+ '<div class="gj2">'+baris("Nilai proyek",s.nilai)+baris("Sudah didapatkan",s.terima)+'</div>'+
+ '<div class="gjf">'+(done?"\u{1F389} Target tercapai! Saatnya ambil "+esc(hp)+".":"\u{1F3AF} Tercapai kalau dua-duanya "+rp(t))+'</div>'+
+ (done?'':'<div class="gjm"><div><small>Kurang nilai proyek</small><b>'+rp(a)+'</b></div><div><small>Kurang uang masuk</small><b>'+rp(b)+'</b></div><div><small>Perkiraan</small><b>'+(lagi?"\u00b1 "+lagi+" dapur lagi":"Tinggal tagihan")+'</b></div></div>')+'</div>'}
 function gajiForm(){var g=gaji||{};
- modal("Atur Gajian Kafah",row(fld("g-hp","HP yang didapat",g.hp||"iPhone 15 / 15 Pro","Contoh: iPhone 15 Pro"),fld("g-h","Harga HP (Rp) (opsional)",g.harga?(+g.harga).toLocaleString("id-ID"):"","Misal 12.999.000",'inputmode="numeric" data-fmt="1"'))+row(fld("g-t","Target SPPG selesai *",g.target||"","Misal 20",'inputmode="numeric"'),fld("g-m","Dihitung mulai (opsional)",g.mulai||"","",'type="date"'))+'<small class="hn">Kosongkan tanggal kalau semua SPPG yang sudah selesai ikut dihitung.</small>',function(){
-  var t=parseInt($("g-t").value,10);if(!t||t<1){er("g-t","Isi jumlah SPPG");return false}
-  gaji={hp:$("g-hp").value.trim()||"iPhone 15 / 15 Pro",harga:num("g-h"),target:t,mulai:$("g-m").value||""};addLog("Mengatur target gajian Kafah: "+t+" SPPG");toast("Target gajian disimpan");refresh()},"Simpan")}
+ modal("Atur Gajian Kafah",row(fld("g-hp","HP yang didapat",g.hp||"iPhone 15 / 15 Pro","Contoh: iPhone 15 Pro"),fld("g-h","Harga HP (Rp) (opsional)",g.harga?(+g.harga).toLocaleString("id-ID"):"","Misal 12.999.000",'inputmode="numeric" data-fmt="1"'))+fld("g-t","Target uang (Rp) *",targetUang().toLocaleString("id-ID"),"Misal 200.000.000",'inputmode="numeric" data-fmt="1"')+'<small class="hn">Target tercapai kalau nilai proyek dan uang yang sudah diterima sama-sama mencapai angka ini.</small>',function(){
+  var t=num("g-t");if(!t||t<1){er("g-t","Isi target uang");return false}
+  gaji=Object.assign({},gaji,{hp:$("g-hp").value.trim()||"iPhone 15 / 15 Pro",harga:num("g-h"),uang:t});addLog("Mengatur target gajian Kafah: "+rp(t));toast("Target gajian disimpan");refresh()},"Simpan")}
 function aiCard(){if(!ai||!ai.isi)return "";
  var t=esc(ai.isi).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
  return '<div class="cd aic"><div class="aih"><h2>\u{1F916} Laporan Asisten</h2><small>'+(ai.waktu?ago(ai.waktu):"")+'</small></div>'+(ai.judul?'<p class="ait">'+esc(ai.judul)+'</p>':"")+'<div class="aib">'+t+'</div></div>'}
@@ -811,10 +821,9 @@ function konfeti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)ret
  P.forEach(function(p,i){if(i%2)p.vx=-Math.abs(p.vx);else p.vx=Math.abs(p.vx)});
  (function f(t){var e=t-t0;x.clearRect(0,0,W,H);P.forEach(function(p){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-e/3200);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
   if(e<3300)requestAnimationFrame(f);else c.remove()})(t0)}
-// ---- Target: HP (Gajian Kafah) dan semua tagihan lunas ----
-function targets(){var a=[],g=gaji||{},t=+g.target||0,hp=g.hp||"iPhone 15 / 15 Pro",s=S();
- if(t){var n=data.filter(function(d){return d.status==="selesai"&&(!g.mulai||(d.doneAt&&ymd(new Date(d.doneAt))>=g.mulai))}).length;
-  a.push({k:"hp:"+t+":"+(g.mulai||""),ok:n>=t,sisa:t-n,ic:"\u{1F4F1}",hadiah:hp,ket:n+" dari "+t+" SPPG sudah selesai",dekat:"Tinggal "+(t-n)+" SPPG lagi menuju "+hp,h:"dashboard"})}
+// ---- Target: HP (nilai proyek & uang masuk) dan semua tagihan lunas ----
+function targets(){var a=[],g=gaji||{},t=targetUang(),hp=g.hp||"iPhone 15 / 15 Pro",s=S(),min=Math.min(s.nilai,s.terima);
+ if(data.length)a.push({k:"uang:"+t,ok:min>=t,sisa:min>=t*.9?1:99,ic:"\u{1F4F1}",hadiah:hp,ket:"Nilai proyek "+rp(s.nilai)+", sudah didapatkan "+rp(s.terima),dekat:"Tinggal "+rp(t-min)+" lagi menuju "+hp,h:"dashboard"});
  if(data.length)a.push({k:"lunas:"+data.length,ok:data.every(function(d){return +d.harga>0&&paid(d)>=+d.harga}),sisa:data.filter(function(d){return paid(d)<+d.harga||!+d.harga}).length,ic:"\u{1F4B0}",hadiah:"Semua tagihan lunas",ket:rp(s.terima)+" sudah diterima dari "+data.length+" SPPG",dekat:"Tinggal sedikit lagi semua tagihan lunas",h:"keuangan"});
  return a}
 function cekTarget(){if(!ready)return;var ok=targets().filter(function(x){return x.ok}),lama=ld("sppg-target",[]),baru=ok.filter(function(x){return lama.indexOf(x.k)<0});
@@ -874,7 +883,7 @@ function render(nanti){var h=(location.hash||"#dashboard").slice(1);if(!P[h])h="
 function refresh(){persist();var y=scrollY;$("view").innerHTML='<div class="pg" style="animation:none">'+P[cur]()+'</div>';post();notifs();scrollTo(0,y)}
 
 function toast(m,a,f){var t=$("toast");t.innerHTML="";var s=document.createElement("span");s.textContent=m;t.appendChild(s);if(a){var b=document.createElement("button");b.textContent=a;b.onclick=function(){f();t.classList.remove("on")};t.appendChild(b)}t.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on")},a?5500:2400)}
-var MI=[[/Lokasi SPPG/,"\u{1F4CD}","Taruh titik lokasi dapur di peta, lalu Simpan."],[/Gajian/,"\u{1F4F1}","Target SPPG selesai untuk dapat HP."],[/Berita Acara/,"\u{1F4C4}","Isi data pemasangan untuk dokumen BAST."],[/Tambah SPPG/,"\u{1F3E0}","Isi data dapur SPPG baru. Kolom bertanda * wajib diisi."],[/Edit SPPG/,"\u{1F4DD}","Perbarui data SPPG, lalu tekan Simpan."],[/Pembayaran/,"\u{1F4B0}","Catat uang yang sudah diterima dari SPPG."],[/Tambah PC/,"\u{1F5A5}️","Catat PC baru supaya jelas milik siapa."],[/Edit PC/,"\u{1F5A5}️","Perbarui data PC."],[/Notifikasi/,"\u{1F514}",""],[/Kode Perangkat/,"\u{1F511}",""]];
+var MI=[[/Lokasi SPPG/,"\u{1F4CD}","Taruh titik lokasi dapur di peta, lalu Simpan."],[/Gajian/,"\u{1F4F1}","Target nilai proyek dan uang masuk untuk dapat HP."],[/Berita Acara/,"\u{1F4C4}","Isi data pemasangan untuk dokumen BAST."],[/Tambah SPPG/,"\u{1F3E0}","Isi data dapur SPPG baru. Kolom bertanda * wajib diisi."],[/Edit SPPG/,"\u{1F4DD}","Perbarui data SPPG, lalu tekan Simpan."],[/Pembayaran/,"\u{1F4B0}","Catat uang yang sudah diterima dari SPPG."],[/Tambah PC/,"\u{1F5A5}️","Catat PC baru supaya jelas milik siapa."],[/Edit PC/,"\u{1F5A5}️","Perbarui data PC."],[/Notifikasi/,"\u{1F514}",""],[/Kode Perangkat/,"\u{1F511}",""]];
 var FI={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',home:'<path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-6h6v6"/>',pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',tel:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',hash:'<path d="M5 9h14M5 15h14M10 3 8 21M16 3l-2 18"/>',note:'<path d="M4 4h16v12l-4 4H4z"/><path d="M8 9h8M8 13h5"/>',pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'};
 function ficon(id){var m=[[/nama|^p-s$/,"home"],[/kepala|owner$/,"user"],[/alamat/,"pin"],[/telp|hpo/,"tel"],[/email/,"mail"],[/order/,"hash"],[/cat|p-n/,"note"],[/p-pc/,"pc"]].filter(function(x){return x[0].test(id)})[0];return m?'<svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+FI[m[1]]+'</svg>':""}
 function sec(t,html,sub){return '<section class="fs"><h3>'+t+(sub?'<small>'+sub+'</small>':'')+'</h3>'+html+'</section>'}

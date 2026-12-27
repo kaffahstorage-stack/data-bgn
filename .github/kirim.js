@@ -11,15 +11,15 @@ function daftar(arr) {
   return arr.length > 3 ? `${nama}, +${arr.length - 3} lainnya` : nama;
 }
 
-// target yang sudah tercapai: HP (Gajian Kafah) dan semua tagihan lunas
+// target yang sudah tercapai: HP (nilai proyek & uang masuk) dan semua tagihan lunas
 function targetTercapai(doc) {
-  const all = doc.data || [], g = doc.gaji || {}, t = Number(g.target) || 0, hasil = [];
-  const wita = ms => new Date(Number(ms) + 8 * 36e5).toISOString().slice(0, 10);
-  if (t) {
-    const n = all.filter(d => d.status === "selesai" && (!g.mulai || (d.doneAt && wita(d.doneAt) >= g.mulai))).length;
-    if (n >= t) hasil.push({ k: `hp:${t}:${g.mulai || ""}`, tag: "target-hp", title: `📱 ${g.hp || "iPhone 15 / 15 Pro"}`, body: `🏆 Target tercapai! ${n} dari ${t} SPPG sudah selesai. Saatnya ambil HP-nya 🎉`, url: "./index.html#dashboard" });
-  }
+  const all = doc.data || [], g = doc.gaji || {}, t = Number(g.uang) || 200000000, hasil = [];
   const bayar = d => (d.bayar || []).reduce((a, b) => a + (Number(b.amt) || 0), 0);
+  const nilai = all.reduce((a, d) => a + (Number(d.harga) || 0), 0), terima = all.reduce((a, d) => a + bayar(d), 0);
+  const rp = n => "Rp " + Math.round(n).toLocaleString("id-ID");
+  // nilai proyek dan uang masuk harus sama-sama mencapai target
+  if (all.length && nilai >= t && terima >= t)
+    hasil.push({ k: `uang:${t}`, tag: "target-hp", title: `📱 ${g.hp || "iPhone 15 / 15 Pro"}`, body: `🏆 Target ${rp(t)} tercapai! Uang masuk sudah ${rp(terima)}. Saatnya ambil HP-nya 🎉`, url: "./index.html#dashboard" });
   if (all.length && all.every(d => Number(d.harga) > 0 && bayar(d) >= Number(d.harga)))
     hasil.push({ k: `lunas:${all.length}`, tag: "target-lunas", title: "🏆 Semua tagihan lunas!", body: `Pembayaran dari ${all.length} SPPG sudah diterima penuh 💰`, url: "./index.html#keuangan" });
   return hasil;
